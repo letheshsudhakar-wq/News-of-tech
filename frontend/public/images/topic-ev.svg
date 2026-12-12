@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#171717"/>
+  <rect x="16" y="16" width="768" height="468" fill="none" stroke="#C9C3B7" stroke-opacity="0.25" stroke-width="1"/>
+  <defs>
+    <radialGradient id="g-topic-ev" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#315FD5" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#171717" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g-topic-ev)"/>
+  <circle cx="280" cy="290" r="45" fill="none" stroke="#F5F1E8" stroke-opacity="0.6" stroke-width="2"/><circle cx="520" cy="290" r="45" fill="none" stroke="#F5F1E8" stroke-opacity="0.6" stroke-width="2"/><path d="M200 260 L260 200 L500 200 L590 260 Z" fill="none" stroke="#315FD5" stroke-width="2"/>
+  <text x="40" y="455" fill="#F5F1E8" fill-opacity="0.65" font-family="Georgia, serif" font-size="16" letter-spacing="2">ELECTRIC MOBILITY & SOLID-STATE</text>
+</svg>
