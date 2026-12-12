@@ -1,0 +1,128 @@
+{
+  "story": {
+    "id": "story-fixture-001",
+    "slug": "open-standards-multimodal-edge-inference",
+    "cluster_id": "cluster-fixture-001",
+    "headline": "[Fixture] Open Standards Push Low-Latency Multimodal AI to Edge Devices",
+    "summary": "Fixture story for Member 1 UI prototyping: hardware vendors and open-source maintainers published joint runtime specifications aimed at predictable on-device inference.",
+    "section": "lead",
+    "topic_tags": ["AI", "Hardware", "Open Source"],
+    "primary_topic": "AI",
+    "region": "Global",
+    "companies": ["Example Silicon", "Open Runtime Consortium"],
+    "read_time_minutes": 6,
+    "is_breaking": true,
+    "status": "published",
+    "published_at": "2026-12-12T05:30:00Z",
+    "updated_at": "2026-12-12T05:45:00Z",
+    "media": {
+      "id": "media-fixture-001",
+      "kind": "motion_loop",
+      "poster_url": "/fixtures/posters/ai-edge-poster.jpg",
+      "video_url": "/fixtures/loops/ai-edge-loop.mp4",
+      "duration_seconds": 6,
+      "alt_text": "Illustrative editorial diagram of neural runtime layers running on edge hardware",
+      "caption": "Illustrative fixture motion loop (AI-labeled editorial graphic).",
+      "is_generated": true,
+      "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+      "license_status": "ai_generated_labeled"
+    },
+    "source_count": 3,
+    "primary_source": {
+      "publisher": "Official Engineering Blog (Fixture)",
+      "url": "https://example.org/engineering/edge-runtime-spec"
+    },
+    "key_facts": [
+      "The draft specification defines a shared memory layout for vision and audio tensors across NPUs.",
+      "Initial reference implementations target laptops, mobile phones, and industrial gateways.",
+      "Benchmark methodology and conformance tests are scheduled for public review next quarter."
+    ],
+    "why_it_matters": "Standardizing edge inference runtimes reduces fragmentation for developers shipping privacy-preserving AI features without continuous cloud round-trips.",
+    "explanation": "Historically, shipping a multimodal model across different client chips required separate vendor SDKs and custom quantization pipelines. The proposed runtime layer separates model graph optimization from hardware-specific scheduling, allowing app teams to maintain one deployment artifact while preserving deterministic memory bounds.",
+    "timeline": [
+      {
+        "date": "2026-09-10",
+        "label": "Working group formed",
+        "detail": "Maintainers published the initial interoperability charter."
+      },
+      {
+        "date": "2026-12-12",
+        "label": "Draft specification released",
+        "detail": "Public conformance repository opened for hardware and compiler vendors."
+      }
+    ],
+    "claims": [
+      {
+        "id": "claim-fixture-001",
+        "statement": "The draft specification standardizes shared tensor memory buffers for multimodal edge workloads.",
+        "verification_status": "verified",
+        "citation_ids": ["cit-fixture-001"],
+        "is_analysis": false
+      },
+      {
+        "id": "claim-fixture-002",
+        "statement": "Broader adoption could shorten mobile AI integration cycles for smaller product teams.",
+        "verification_status": "verified",
+        "citation_ids": ["cit-fixture-001", "cit-fixture-002"],
+        "is_analysis": true
+      }
+    ],
+    "citations": [
+      {
+        "id": "cit-fixture-001",
+        "source_id": "src-fixture-001",
+        "publisher": "Official Engineering Blog (Fixture)",
+        "title": "Announcing the Open Edge Multimodal Runtime Draft",
+        "url": "https://example.org/engineering/edge-runtime-spec",
+        "published_at": "2026-12-12T04:00:00Z",
+        "excerpt": "The draft defines common tensor buffer descriptors and scheduling hooks across heterogeneous NPUs."
+      },
+      {
+        "id": "cit-fixture-002",
+        "source_id": "src-fixture-002",
+        "publisher": "Open Runtime Consortium (Fixture)",
+        "title": "Conformance Test Suite Roadmap",
+        "url": "https://example.org/consortium/roadmap",
+        "published_at": "2026-12-12T04:30:00Z",
+        "excerpt": "Public test suites will validate quantization accuracy and latency budgets."
+      }
+    ],
+    "corrections": []
+  },
+  "related_stories": [
+    {
+      "id": "story-fixture-004",
+      "slug": "chip-packaging-interconnect-race",
+      "cluster_id": "cluster-fixture-004",
+      "headline": "[Fixture] Why Advanced Chip Packaging Became the New AI Bottleneck",
+      "summary": "A 60-second visual brief explaining glass substrates, high-bandwidth memory stacking, and wafer yield.",
+      "section": "visual_brief",
+      "topic_tags": ["AI", "Semiconductors"],
+      "primary_topic": "AI",
+      "region": "Asia",
+      "companies": ["Foundry Alliance"],
+      "read_time_minutes": 3,
+      "is_breaking": false,
+      "status": "published",
+      "published_at": "2026-12-12T02:45:00Z",
+      "updated_at": "2026-12-12T02:45:00Z",
+      "media": {
+        "id": "media-fixture-004",
+        "kind": "motion_loop",
+        "poster_url": "/fixtures/posters/chip-packaging-poster.jpg",
+        "video_url": "/fixtures/loops/chip-packaging-loop.mp4",
+        "duration_seconds": 7,
+        "alt_text": "Animated cross-section diagram of stacked memory and silicon interposer",
+        "caption": "Illustrative 7-second visual brief (AI-generated diagram).",
+        "is_generated": true,
+        "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+        "license_status": "ai_generated_labeled"
+      },
+      "source_count": 2,
+      "primary_source": {
+        "publisher": "Semiconductor Standards Review (Fixture)",
+        "url": "https://example.org/chips/packaging-overview"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Ownership reference for News of Tech monorepo
+# Member 1 owns UI/UX; Member 2 owns backend, data, contracts, and API integration.
+
+/backend/             @letheshsudhakar-wq
+/supabase/            @letheshsudhakar-wq
+/contracts/           @letheshsudhakar-wq
+/frontend/lib/api/    @letheshsudhakar-wq
+/docs/                @letheshsudhakar-wq
+/.github/             @letheshsudhakar-wq

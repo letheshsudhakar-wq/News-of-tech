@@ -1,0 +1,95 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "News of Tech API — Phase 1 Contract",
+    "version": "0.1.0",
+    "description": "Shared API contract for Phase 1 Foundation endpoints: GET /health, GET /edition, GET /stories/{id}, GET /search."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Service health check",
+        "responses": {
+          "200": {
+            "description": "Service operational status"
+          }
+        }
+      }
+    },
+    "/edition": {
+      "get": {
+        "summary": "Retrieve the current curated daily edition",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EditionResponse payload"
+          }
+        }
+      }
+    },
+    "/stories/{id}": {
+      "get": {
+        "summary": "Retrieve full Quick Read & Deep Read story details with citations and corrections",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "StoryDetailResponse payload"
+          },
+          "404": {
+            "description": "Story not found"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "summary": "Search published stories by keyword, topic, company, or event",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "default": "" }
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SearchResponse payload"
+          }
+        }
+      }
+    }
+  }
+}

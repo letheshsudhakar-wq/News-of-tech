@@ -1,0 +1,9 @@
+[project]
+name = "news-of-tech-backend"
+version = "0.1.0"
+description = "FastAPI backend for News of Tech (The Living Newspaper)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,77 @@
+{
+  "query": "AI",
+  "topic": "AI",
+  "total": 2,
+  "limit": 20,
+  "offset": 0,
+  "items": [
+    {
+      "id": "story-fixture-001",
+      "slug": "open-standards-multimodal-edge-inference",
+      "cluster_id": "cluster-fixture-001",
+      "headline": "[Fixture] Open Standards Push Low-Latency Multimodal AI to Edge Devices",
+      "summary": "Fixture story for Member 1 UI prototyping: hardware vendors and open-source maintainers published joint runtime specifications aimed at predictable on-device inference.",
+      "section": "lead",
+      "topic_tags": ["AI", "Hardware", "Open Source"],
+      "primary_topic": "AI",
+      "region": "Global",
+      "companies": ["Example Silicon", "Open Runtime Consortium"],
+      "read_time_minutes": 6,
+      "is_breaking": true,
+      "status": "published",
+      "published_at": "2026-12-12T05:30:00Z",
+      "updated_at": "2026-12-12T05:45:00Z",
+      "media": {
+        "id": "media-fixture-001",
+        "kind": "motion_loop",
+        "poster_url": "/fixtures/posters/ai-edge-poster.jpg",
+        "video_url": "/fixtures/loops/ai-edge-loop.mp4",
+        "duration_seconds": 6,
+        "alt_text": "Illustrative editorial diagram of neural runtime layers running on edge hardware",
+        "caption": "Illustrative fixture motion loop (AI-labeled editorial graphic).",
+        "is_generated": true,
+        "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+        "license_status": "ai_generated_labeled"
+      },
+      "source_count": 3,
+      "primary_source": {
+        "publisher": "Official Engineering Blog (Fixture)",
+        "url": "https://example.org/engineering/edge-runtime-spec"
+      }
+    },
+    {
+      "id": "story-fixture-004",
+      "slug": "chip-packaging-interconnect-race",
+      "cluster_id": "cluster-fixture-004",
+      "headline": "[Fixture] Why Advanced Chip Packaging Became the New AI Bottleneck",
+      "summary": "A 60-second visual brief explaining glass substrates, high-bandwidth memory stacking, and wafer yield.",
+      "section": "visual_brief",
+      "topic_tags": ["AI", "Semiconductors"],
+      "primary_topic": "AI",
+      "region": "Asia",
+      "companies": ["Foundry Alliance"],
+      "read_time_minutes": 3,
+      "is_breaking": false,
+      "status": "published",
+      "published_at": "2026-12-12T02:45:00Z",
+      "updated_at": "2026-12-12T02:45:00Z",
+      "media": {
+        "id": "media-fixture-004",
+        "kind": "motion_loop",
+        "poster_url": "/fixtures/posters/chip-packaging-poster.jpg",
+        "video_url": "/fixtures/loops/chip-packaging-loop.mp4",
+        "duration_seconds": 7,
+        "alt_text": "Animated cross-section diagram of stacked memory and silicon interposer",
+        "caption": "Illustrative 7-second visual brief (AI-generated diagram).",
+        "is_generated": true,
+        "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+        "license_status": "ai_generated_labeled"
+      },
+      "source_count": 2,
+      "primary_source": {
+        "publisher": "Semiconductor Standards Review (Fixture)",
+        "url": "https://example.org/chips/packaging-overview"
+      }
+    }
+  ]
+}

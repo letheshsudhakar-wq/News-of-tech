@@ -1,0 +1,17 @@
+# Supabase local project configuration placeholder (expanded in P1-M2)
+project_id = "news-of-tech"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"

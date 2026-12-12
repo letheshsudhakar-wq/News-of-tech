@@ -1,0 +1,244 @@
+{
+  "edition_date": "2026-12-12",
+  "edition_title": "The Global Technology Daily",
+  "location_label": "Global Edition",
+  "is_fallback": false,
+  "generated_at": "2026-12-12T06:00:00Z",
+  "lead_story": {
+    "id": "story-fixture-001",
+    "slug": "open-standards-multimodal-edge-inference",
+    "cluster_id": "cluster-fixture-001",
+    "headline": "[Fixture] Open Standards Push Low-Latency Multimodal AI to Edge Devices",
+    "summary": "Fixture story for Member 1 UI prototyping: hardware vendors and open-source maintainers published joint runtime specifications aimed at predictable on-device inference.",
+    "section": "lead",
+    "topic_tags": ["AI", "Hardware", "Open Source"],
+    "primary_topic": "AI",
+    "region": "Global",
+    "companies": ["Example Silicon", "Open Runtime Consortium"],
+    "read_time_minutes": 6,
+    "is_breaking": true,
+    "status": "published",
+    "published_at": "2026-12-12T05:30:00Z",
+    "updated_at": "2026-12-12T05:45:00Z",
+    "media": {
+      "id": "media-fixture-001",
+      "kind": "motion_loop",
+      "poster_url": "/fixtures/posters/ai-edge-poster.jpg",
+      "video_url": "/fixtures/loops/ai-edge-loop.mp4",
+      "duration_seconds": 6,
+      "alt_text": "Illustrative editorial diagram of neural runtime layers running on edge hardware",
+      "caption": "Illustrative fixture motion loop (AI-labeled editorial graphic).",
+      "is_generated": true,
+      "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+      "license_status": "ai_generated_labeled"
+    },
+    "source_count": 3,
+    "primary_source": {
+      "publisher": "Official Engineering Blog (Fixture)",
+      "url": "https://example.org/engineering/edge-runtime-spec"
+    }
+  },
+  "editors_picks": [
+    {
+      "id": "story-fixture-002",
+      "slug": "grid-scale-battery-recycling-milestone",
+      "cluster_id": "cluster-fixture-002",
+      "headline": "[Fixture] Hydrometallurgical Recycling Cuts Grid Battery Material Losses",
+      "summary": "Fixture summary describing pilot recovery rates published in an industry technical announcement.",
+      "section": "editors_pick",
+      "topic_tags": ["EV & Energy", "Climate Tech"],
+      "primary_topic": "EV & Energy",
+      "region": "India",
+      "companies": ["VoltCycle Labs"],
+      "read_time_minutes": 4,
+      "is_breaking": false,
+      "status": "published",
+      "published_at": "2026-12-12T04:15:00Z",
+      "updated_at": "2026-12-12T04:15:00Z",
+      "media": {
+        "id": "media-fixture-002",
+        "kind": "poster",
+        "poster_url": "/fixtures/posters/battery-poster.jpg",
+        "video_url": null,
+        "duration_seconds": null,
+        "alt_text": "Editorial illustration of grid-scale battery storage modules",
+        "caption": "Static poster asset (fixture).",
+        "is_generated": false,
+        "provenance": "Licensed Partner Archive (Fixture)",
+        "license_status": "licensed"
+      },
+      "source_count": 2,
+      "primary_source": {
+        "publisher": "Energy Research Bulletin (Fixture)",
+        "url": "https://example.org/energy/battery-recycling-pilot"
+      }
+    },
+    {
+      "id": "story-fixture-003",
+      "slug": "post-quantum-tls-rollout-benchmarks",
+      "cluster_id": "cluster-fixture-003",
+      "headline": "[Fixture] Large Cloud Networks Publish Post-Quantum TLS Latency Benchmarks",
+      "summary": "Fixture summary covering handshake overhead measurements across mobile and desktop clients.",
+      "section": "editors_pick",
+      "topic_tags": ["Cybersecurity", "Cloud"],
+      "primary_topic": "Cybersecurity",
+      "region": "Global",
+      "companies": ["Example Cloud"],
+      "read_time_minutes": 5,
+      "is_breaking": false,
+      "status": "published",
+      "published_at": "2026-12-12T03:30:00Z",
+      "updated_at": "2026-12-12T03:30:00Z",
+      "media": {
+        "id": "media-fixture-003",
+        "kind": "poster",
+        "poster_url": "/fixtures/posters/security-poster.jpg",
+        "video_url": null,
+        "duration_seconds": null,
+        "alt_text": "Editorial graphic representing encrypted network handshakes",
+        "caption": "Static poster asset (fixture).",
+        "is_generated": true,
+        "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+        "license_status": "ai_generated_labeled"
+      },
+      "source_count": 2,
+      "primary_source": {
+        "publisher": "Security Engineering Notes (Fixture)",
+        "url": "https://example.org/security/pq-tls-benchmarks"
+      }
+    }
+  ],
+  "visual_briefs": [
+    {
+      "id": "story-fixture-004",
+      "slug": "chip-packaging-interconnect-race",
+      "cluster_id": "cluster-fixture-004",
+      "headline": "[Fixture] Why Advanced Chip Packaging Became the New AI Bottleneck",
+      "summary": "A 60-second visual brief explaining glass substrates, high-bandwidth memory stacking, and wafer yield.",
+      "section": "visual_brief",
+      "topic_tags": ["AI", "Semiconductors"],
+      "primary_topic": "AI",
+      "region": "Asia",
+      "companies": ["Foundry Alliance"],
+      "read_time_minutes": 3,
+      "is_breaking": false,
+      "status": "published",
+      "published_at": "2026-12-12T02:45:00Z",
+      "updated_at": "2026-12-12T02:45:00Z",
+      "media": {
+        "id": "media-fixture-004",
+        "kind": "motion_loop",
+        "poster_url": "/fixtures/posters/chip-packaging-poster.jpg",
+        "video_url": "/fixtures/loops/chip-packaging-loop.mp4",
+        "duration_seconds": 7,
+        "alt_text": "Animated cross-section diagram of stacked memory and silicon interposer",
+        "caption": "Illustrative 7-second visual brief (AI-generated diagram).",
+        "is_generated": true,
+        "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+        "license_status": "ai_generated_labeled"
+      },
+      "source_count": 2,
+      "primary_source": {
+        "publisher": "Semiconductor Standards Review (Fixture)",
+        "url": "https://example.org/chips/packaging-overview"
+      }
+    }
+  ],
+  "in_depth": [
+    {
+      "id": "story-fixture-005",
+      "slug": "bengaluru-deeptech-robotics-seed-trends",
+      "cluster_id": "cluster-fixture-005",
+      "headline": "[Fixture] Inside India's Industrial Robotics and DeepTech Startup Wave",
+      "summary": "How university spinouts and warehouse automation teams are raising patient capital for physical AI systems.",
+      "section": "in_depth",
+      "topic_tags": ["Startups", "AI", "Robotics"],
+      "primary_topic": "Startups",
+      "region": "India",
+      "companies": ["Deccan Robotics", "Indus Automation"],
+      "read_time_minutes": 8,
+      "is_breaking": false,
+      "status": "published",
+      "published_at": "2026-12-12T01:30:00Z",
+      "updated_at": "2026-12-12T02:00:00Z",
+      "media": {
+        "id": "media-fixture-005",
+        "kind": "editorial_illustration",
+        "poster_url": "/fixtures/posters/robotics-poster.jpg",
+        "video_url": null,
+        "duration_seconds": null,
+        "alt_text": "Editorial illustration of autonomous warehouse robotics",
+        "caption": "Labeled editorial illustration (fixture).",
+        "is_generated": true,
+        "provenance": "News of Tech Fixture Studio (Illustrative placeholder)",
+        "license_status": "ai_generated_labeled"
+      },
+      "source_count": 3,
+      "primary_source": {
+        "publisher": "Startup Ecosystem Digest (Fixture)",
+        "url": "https://example.org/startups/india-robotics-2026"
+      }
+    }
+  ],
+  "trending": [
+    {
+      "rank": 1,
+      "story_id": "story-fixture-001",
+      "headline": "[Fixture] Open Standards Push Low-Latency Multimodal AI to Edge Devices",
+      "primary_topic": "AI",
+      "read_time_minutes": 6
+    },
+    {
+      "rank": 2,
+      "story_id": "story-fixture-005",
+      "headline": "[Fixture] Inside India's Industrial Robotics and DeepTech Startup Wave",
+      "primary_topic": "Startups",
+      "read_time_minutes": 8
+    },
+    {
+      "rank": 3,
+      "story_id": "story-fixture-004",
+      "headline": "[Fixture] Why Advanced Chip Packaging Became the New AI Bottleneck",
+      "primary_topic": "AI",
+      "read_time_minutes": 3
+    }
+  ],
+  "topics": [
+    {
+      "slug": "ai",
+      "name": "AI",
+      "subtitle": "Models • Agents • Safety",
+      "story_count": 2
+    },
+    {
+      "slug": "startups",
+      "name": "Startups",
+      "subtitle": "Funding • Products • People",
+      "story_count": 1
+    },
+    {
+      "slug": "ev-energy",
+      "name": "EV & Energy",
+      "subtitle": "Electric • Batteries • Climate",
+      "story_count": 1
+    },
+    {
+      "slug": "space",
+      "name": "Space",
+      "subtitle": "Launches • Satellites • Exploration",
+      "story_count": 0
+    },
+    {
+      "slug": "gadgets",
+      "name": "Gadgets",
+      "subtitle": "Phones • Wearables • XR",
+      "story_count": 0
+    },
+    {
+      "slug": "cybersecurity",
+      "name": "Cybersecurity",
+      "subtitle": "Threats • Privacy • Defense",
+      "story_count": 1
+    }
+  ]
+}
