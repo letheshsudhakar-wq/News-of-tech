@@ -16,3 +16,10 @@ uvicorn app.main:app --reload --port 8000
 ```bash
 pytest
 ```
+
+## Database Migrations & Ingestion
+
+```bash
+python -m app.db.migrate
+python -m app.ingestion.run
+```
