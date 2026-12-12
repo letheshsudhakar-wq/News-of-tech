@@ -53,7 +53,22 @@ export async function getHealth(): Promise<HealthResponse> {
 
 export async function getEdition(topic?: string): Promise<EditionResponse> {
   if (USE_MOCK_API) {
-    return editionFixture as EditionResponse;
+    const edition = editionFixture as EditionResponse;
+    if (!topic || !topic.trim()) {
+      return edition;
+    }
+    const clean = topic.trim().toLowerCase();
+    const matchesTopic = (s: EditionResponse["editors_picks"][number]) =>
+      s.primary_topic.toLowerCase() === clean ||
+      s.topic_tags.some((t) => t.toLowerCase() === clean);
+
+    return {
+      ...edition,
+      lead_story: edition.lead_story && matchesTopic(edition.lead_story) ? edition.lead_story : null,
+      editors_picks: edition.editors_picks.filter(matchesTopic),
+      visual_briefs: edition.visual_briefs.filter(matchesTopic),
+      in_depth: edition.in_depth.filter(matchesTopic),
+    };
   }
   const query = topic ? `?topic=${encodeURIComponent(topic)}` : "";
   return fetchJson<EditionResponse>(`/edition${query}`);
@@ -73,7 +88,32 @@ export async function searchStories(params: {
   offset?: number;
 }): Promise<SearchResponse> {
   if (USE_MOCK_API) {
-    return searchFixture as SearchResponse;
+    const base = searchFixture as SearchResponse;
+    const cleanQ = (params.q ?? "").trim().toLowerCase();
+    const cleanTopic = (params.topic ?? "").trim().toLowerCase();
+    const filtered = base.items.filter((item) => {
+      const qOk =
+        !cleanQ ||
+        item.headline.toLowerCase().includes(cleanQ) ||
+        item.summary.toLowerCase().includes(cleanQ) ||
+        item.primary_topic.toLowerCase().includes(cleanQ) ||
+        item.companies.some((c) => c.toLowerCase().includes(cleanQ));
+      const topicOk =
+        !cleanTopic ||
+        item.primary_topic.toLowerCase() === cleanTopic ||
+        item.topic_tags.some((t) => t.toLowerCase() === cleanTopic);
+      return qOk && topicOk;
+    });
+    const offset = params.offset ?? 0;
+    const limit = params.limit ?? 20;
+    return {
+      query: params.q ?? "",
+      topic: params.topic ?? null,
+      total: filtered.length,
+      limit,
+      offset,
+      items: filtered.slice(offset, offset + limit),
+    };
   }
   const searchParams = new URLSearchParams();
   if (params.q) searchParams.set("q", params.q);
