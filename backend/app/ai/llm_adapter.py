@@ -126,6 +126,17 @@ class DeterministicFallbackAdapter(LLMAdapter):
         return [deterministic_hash_embedding(t, dimensions=dimensions) for t in texts]
 
 
+def _retry_delay_seconds(resp: httpx.Response | None, attempt: int) -> float:
+    if resp is not None:
+        raw_after = resp.headers.get("Retry-After")
+        if raw_after:
+            try:
+                return min(5.0, max(0.2, float(raw_after)))
+            except ValueError:
+                pass
+    return 0.2 * (2**attempt)
+
+
 class GeminiAdapter(LLMAdapter):
     """Google Gemini REST API adapter using httpx without heavy external SDKs."""
 
@@ -163,7 +174,7 @@ class GeminiAdapter(LLMAdapter):
                 try:
                     resp = client.post(url, json=payload, headers=headers)
                     if resp.status_code in {429, 500, 502, 503, 504} and attempt < self.max_retries:
-                        time.sleep(0.2 * (2**attempt))
+                        time.sleep(_retry_delay_seconds(resp, attempt))
                         continue
                     resp.raise_for_status()
                     data = resp.json()
@@ -276,7 +287,7 @@ class OpenAICompatibleAdapter(LLMAdapter):
                 try:
                     resp = client.post(url, json=payload, headers=headers)
                     if resp.status_code in {429, 500, 502, 503, 504} and attempt < self.max_retries:
-                        time.sleep(0.2 * (2**attempt))
+                        time.sleep(_retry_delay_seconds(resp, attempt))
                         continue
                     resp.raise_for_status()
                     data = resp.json()

@@ -26,6 +26,7 @@ _REGION_SYNONYMS: dict[str, tuple[str, ...]] = {
 }
 
 _KNOWN_COMPANIES: tuple[str, ...] = (
+    "NASA",
     "OpenAI",
     "Google",
     "Anthropic",
@@ -54,9 +55,13 @@ Convert the user's natural-language feed request into a strict PromptFilterSchem
 Rules:
 1. Canonical topics to prefer when matching: AI, Startups, EV & Energy, Space, Gadgets, Cybersecurity.
 2. Put negated or excluded topics (e.g. "no gadgets", "exclude crypto") in excluded_topics, NEVER in topics.
-3. Extract explicit regions (e.g. India, US, Europe, Asia, Global) and companies if mentioned.
+3. Extract explicit regions (e.g. India, US, Europe, Asia, Global) and companies/agencies (e.g. NASA, OpenAI, Google, SpaceX, Tesla, NVIDIA, Cloudflare, ISRO) if mentioned.
 4. Map time_window to one of: 24h, 7d, 30d, all.
 5. Map preferred_depth to one of: quick, balanced, deep.
+
+Examples:
+- "Show me Indian AI startups and funding news, but exclude gadgets." -> {"topics": ["AI", "Startups"], "excluded_topics": ["Gadgets"], "companies": [], "regions": ["India"], "time_window": "7d", "preferred_depth": "balanced"}
+- "Show me NASA space stories" -> {"topics": ["Space"], "excluded_topics": [], "companies": ["NASA"], "regions": [], "time_window": "7d", "preferred_depth": "balanced"}
 """
 
 
@@ -122,11 +127,22 @@ def interpret_prompt_deterministic(prompt: str) -> PromptFilterSchema:
     )
 
 
+def _merge_unique(primary: list[str], secondary: list[str]) -> list[str]:
+    seen = {item.lower() for item in primary}
+    merged = list(primary)
+    for item in secondary:
+        if item.lower() not in seen:
+            merged.append(item)
+            seen.add(item.lower())
+    return merged
+
+
 def interpret_prompt(
     prompt: str,
     adapter: LLMAdapter | None = None,
 ) -> tuple[PromptFilterSchema, bool]:
     """Interpret natural-language feed prompt using LLM when configured, else deterministic parser."""
+    det = interpret_prompt_deterministic(prompt)
     if adapter is not None and not isinstance(adapter, DeterministicFallbackAdapter):
         try:
             wrapped = wrap_untrusted_content("user_feed_prompt", prompt)
@@ -136,10 +152,27 @@ def interpret_prompt(
                 response_model=PromptFilterSchema,
                 temperature=0.1,
             )
-            excluded_lower = {t.lower() for t in parsed.excluded_topics}
-            cleaned_topics = [t for t in parsed.topics if t.lower() not in excluded_lower]
-            return parsed.model_copy(update={"topics": cleaned_topics}), True
+            merged_excluded = _merge_unique(parsed.excluded_topics, det.excluded_topics)
+            excluded_lower = {t.lower() for t in merged_excluded}
+            merged_topics = [
+                t
+                for t in _merge_unique(parsed.topics, det.topics)
+                if t.lower() not in excluded_lower
+            ]
+            merged_companies = _merge_unique(parsed.companies, det.companies)
+            merged_regions = _merge_unique(parsed.regions, det.regions)
+            return (
+                parsed.model_copy(
+                    update={
+                        "topics": merged_topics,
+                        "excluded_topics": merged_excluded,
+                        "companies": merged_companies,
+                        "regions": merged_regions,
+                    }
+                ),
+                True,
+            )
         except LLMError:
             pass
 
-    return interpret_prompt_deterministic(prompt), False
+    return det, False

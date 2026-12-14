@@ -109,7 +109,7 @@ def test_prompt_interpreter_deterministic_and_llm_fallback() -> None:
 
     # LLM path used when configured and succeeds
     llm_filters, used_llm = interpret_prompt(
-        "AI funding",
+        "AI breakthroughs",
         adapter=_StubInterpreterAdapter(
             PromptFilterSchema(topics=["AI", "Gadgets"], excluded_topics=["Gadgets"])
         ),

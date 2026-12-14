@@ -31,6 +31,6 @@ Legend: `pending` | `in_progress` | `blocked` | `done`
 
 | Milestone | Task | Owner | Status | Dependencies | Acceptance Criteria |
 |---|---|---|---|---|---|
-| P3-M1 | End-to-end tests, citation/factual accuracy eval, prompt interpretation & recommendation eval | Member 2 | pending | Phase 2 complete | E2E suite passes; evaluation metrics logged (claim support & source link coverage). |
+| P3-M1 | End-to-end tests, citation/factual accuracy eval, prompt interpretation & recommendation eval | Member 2 | done | Phase 2 complete | E2E suite passes; evaluation metrics logged (claim support & source link coverage). |
 | P3-M2 | Security hardening, rate limiting, DB/API performance optimization, analytics & monitoring | Member 2 | pending | P3-M1 | Private routes authenticated; AI calls rate-limited; LCP/cached prompt latency targets measured. |
 | P3-M3 | Scheduled ingestion/publishing, GitHub Actions CI/CD, Vercel + Render production deployment, beta launch checklist | Member 2 & Member 1 | pending | P3-M2 | CI/CD green; production environment live; 10–20 daily English stories edition ready for beta readers. |
