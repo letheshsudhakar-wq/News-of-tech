@@ -174,3 +174,113 @@ class SearchResponse(BaseModel):
     limit: int = Field(ge=1, le=50)
     offset: int = Field(ge=0)
     items: list[StorySummary] = Field(default_factory=list)
+
+
+# ---------- Phase 2 Personalization & Prompt Feed Schemas ----------
+
+TimeWindow = Literal["24h", "7d", "30d", "all"]
+PreferredFeedDepth = Literal["quick", "balanced", "deep"]
+
+
+class PromptFilterSchema(BaseModel):
+    """Validated structured filters parsed from natural-language prompts."""
+
+    topics: list[str] = Field(default_factory=list)
+    excluded_topics: list[str] = Field(default_factory=list)
+    companies: list[str] = Field(default_factory=list)
+    regions: list[str] = Field(default_factory=list)
+    time_window: TimeWindow = "7d"
+    preferred_depth: PreferredFeedDepth = "balanced"
+
+
+class FeedInterpretRequest(BaseModel):
+    """Natural-language AI News Desk feed request."""
+
+    prompt: str = Field(min_length=2, max_length=500)
+    limit: int = Field(default=20, ge=1, le=50)
+
+
+class FeedInterpretResponse(BaseModel):
+    """Interpreted filters and ranked matching stories."""
+
+    prompt: str
+    filters: PromptFilterSchema
+    used_llm: bool
+    total: int = Field(ge=0)
+    items: list[StorySummary] = Field(default_factory=list)
+
+
+class FeedResponse(BaseModel):
+    """Personalized or cold-start My Feed response."""
+
+    is_personalized: bool
+    personalization_enabled: bool
+    applied_filters: PromptFilterSchema
+    applied_weights: dict[str, float]
+    total: int = Field(ge=0)
+    items: list[StorySummary] = Field(default_factory=list)
+
+
+class InteractionEventRequest(BaseModel):
+    """Explicit reader interaction signal payload."""
+
+    story_id: str | None = Field(default=None, max_length=120)
+    target_id: str | None = Field(default=None, max_length=120)
+    event_type: str = Field(min_length=2, max_length=60)
+    reading_depth: ReadingDepth | None = None
+
+
+class InteractionEventResponse(BaseModel):
+    """Result of recording a reader interaction signal."""
+
+    recorded: bool
+    normalized_event: str
+    interaction_id: str | None = None
+
+
+class SavedEditionCreateRequest(BaseModel):
+    """Request to save a named custom edition or story collection."""
+
+    name: str = Field(min_length=1, max_length=120)
+    prompt_text: str | None = Field(default=None, max_length=500)
+    parsed_filters: PromptFilterSchema | None = None
+    story_ids: list[str] = Field(default_factory=list, max_length=100)
+
+
+class SavedEditionResponse(BaseModel):
+    """Saved edition record."""
+
+    id: str
+    name: str
+    prompt_text: str | None = None
+    parsed_filters: PromptFilterSchema | None = None
+    story_ids: list[str] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime
+
+
+class UserPreferenceResponse(BaseModel):
+    """User personalization preference settings."""
+
+    user_id: str
+    preferred_topics: list[str] = Field(default_factory=list)
+    muted_topics: list[str] = Field(default_factory=list)
+    preferred_depth: ReadingDepth = "quick"
+    personalization_enabled: bool = True
+    updated_at: datetime
+
+
+class UserPreferenceUpdateRequest(BaseModel):
+    """Update user topic preferences, depth, or personalization opt-out."""
+
+    preferred_topics: list[str] | None = None
+    muted_topics: list[str] | None = None
+    preferred_depth: ReadingDepth | None = None
+    personalization_enabled: bool | None = None
+
+
+class HistoryResetResponse(BaseModel):
+    """Result of clearing user interaction history and personalization profile."""
+
+    interactions_deleted: int = Field(ge=0)
+    preferences_reset: bool

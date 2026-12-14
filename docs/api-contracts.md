@@ -16,6 +16,11 @@ All Phase 1 schemas live in `contracts/types.ts` and `contracts/openapi.phase1.j
 | `POST /editorial/pipeline/run` | Implemented (P2-M2, editorial role) | Run Research → Writing → Verification → Visual pipeline over pending clusters | — |
 | `GET /editorial/review-queue` | Implemented (P2-M2, editorial role) | List stories held for human editorial review or approval | — |
 | `POST /editorial/stories/{id}/approve`, `reject`, `corrections` | Implemented (P2-M2, editorial role) | Approve/publish (requires citations), reject/retract, or log public corrections | — |
+| `POST /feed/interpret` | Implemented (P2-M3) | Interpret natural-language prompt into structured filter chips & ranked stories | — |
+| `GET /feed` | Implemented (P2-M3) | Personalized or cold-start feed using 35/25/20/10/10 ranking weights | — |
+| `POST /events` | Implemented (P2-M3, auth) | Record explicit feedback & completion signals (ignores passive click noise) | — |
+| `GET /saved`, `POST /saved`, `DELETE /saved/{id}` | Implemented (P2-M3, auth) | Manage saved custom editions and stories | — |
+| `GET /preferences`, `PUT /preferences`, `DELETE /preferences/history` | Implemented (P2-M3, auth) | Manage topic preferences, opt-out, and history deletion | — |
 
 ## Using Mock Fixtures (Member 1)
 
