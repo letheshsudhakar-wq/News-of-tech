@@ -63,6 +63,12 @@ npm run dev
 
 Frontend runs at `http://localhost:3000`. By default (`NEXT_PUBLIC_USE_MOCK_API=true`), `frontend/lib/api` can serve typed mock fixtures from `contracts/fixtures/` so UI development proceeds independently.
 
+## Deployment & Operations
+
+- Deployment guide: [`docs/deployment.md`](docs/deployment.md)
+- Beta launch checklist: [`docs/beta-launch-checklist.md`](docs/beta-launch-checklist.md)
+- CI/CD & daily schedule: `.github/workflows/ci.yml` and `.github/workflows/daily-edition.yml`
+
 ## Editorial & Security Principles
 
 - Permitted RSS feeds, official blogs, and licensed APIs only (**Instagram scraping is strictly excluded**).
