@@ -17,6 +17,7 @@ from app.api.routes.personalization import clear_interpret_cache
 from app.api.routes.stories import clear_edition_cache
 from app.core.auth import AuthenticatedUser, require_editorial_role
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import rate_limit
 from app.db.session import DatabaseNotConfiguredError, get_db_connection
 from app.jobs.daily_pipeline import run_daily_cycle
 
@@ -74,6 +75,7 @@ class CorrectionRequest(BaseModel):
 @router.post("/pipeline/run", response_model=PipelineRunResponse)
 def trigger_editorial_pipeline(
     body: PipelineRunRequest,
+    _rate: None = Depends(rate_limit("editorial_jobs", max_requests=10)),
     _user: AuthenticatedUser = Depends(require_editorial_role),
     settings: Settings = Depends(get_settings),
 ) -> PipelineRunResponse:
@@ -233,6 +235,7 @@ class DailyJobResponse(BaseModel):
 @router.post("/jobs/daily", response_model=DailyJobResponse)
 def trigger_daily_job(
     body: PipelineRunRequest,
+    _rate: None = Depends(rate_limit("editorial_jobs", max_requests=10)),
     _user: AuthenticatedUser = Depends(require_editorial_role),
     settings: Settings = Depends(get_settings),
 ) -> DailyJobResponse:

@@ -3,6 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
 from app.core.cache import TTLCache
 from app.core.config import Settings, get_settings
+from app.core.observability import get_metrics_registry
+from app.core.rate_limit import rate_limit
 from app.db.session import DatabaseNotConfiguredError, get_db_connection
 from app.db.stories_repo import (
     TOPIC_SUBTITLES,
@@ -61,9 +63,12 @@ def get_edition(
     settings: Settings = Depends(get_settings),
 ) -> EditionResponse:
     """Retrieve the current curated daily edition of published stories."""
+    metrics = get_metrics_registry()
+    metrics.increment_counter("edition_calls")
     cache_key = topic.strip().lower() if topic and topic.strip() else "__all__"
     fresh_cached = _EDITION_TTL_CACHE.get(cache_key)
     if fresh_cached is not None:
+        metrics.increment_counter("edition_cache_hits")
         return fresh_cached
 
     try:
@@ -112,6 +117,7 @@ def search(
     topic: str | None = Query(default=None, max_length=60),
     limit: int = Query(default=20, ge=1, le=50),
     offset: int = Query(default=0, ge=0),
+    _rate: None = Depends(rate_limit("search", settings_limit_attr="rate_limit_search_per_min")),
     settings: Settings = Depends(get_settings),
 ) -> SearchResponse:
     """Search published stories by keyword, topic, or company."""

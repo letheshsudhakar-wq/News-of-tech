@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     llm_base_url: str | None = Field(default=None, alias="LLM_BASE_URL")
     llm_timeout_seconds: float = Field(default=30.0, alias="LLM_TIMEOUT_SECONDS")
 
+    # Security & Rate Limiting (Phase 3)
+    rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
+    rate_limit_interpret_per_min: int = Field(default=20, alias="RATE_LIMIT_INTERPRET_PER_MIN")
+    rate_limit_search_per_min: int = Field(default=60, alias="RATE_LIMIT_SEARCH_PER_MIN")
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

@@ -7,6 +7,8 @@ All Phase 1 schemas live in `contracts/types.ts` and `contracts/openapi.phase1.j
 | Method & Path | Status (P1-M1) | Description | Fixture |
 |---|---|---|---|
 | `GET /health` | Implemented | Service health, version, environment, UTC timestamp | `contracts/fixtures/health.json` |
+| `GET /health/ready` | Implemented (P3-M2) | Database readiness probe (`200` ready / `503` unready) | — |
+| `GET /metrics` | Implemented (P3-M2, editorial role) | Request latency (`avg`/`p95`), status buckets, rate-limit & analytics counters | — |
 | `GET /auth/me`, `GET /auth/editorial-check` | Implemented (P1-M2) | Supabase JWT verification & editorial RBAC check | — |
 | `GET /sources` | Implemented (P1-M3) | Active permitted news sources registry metadata | — |
 | `POST /ingestion/run` | Implemented (P1-M3, editorial role) | Sync permitted sources & ingest normalized, deduplicated items | — |

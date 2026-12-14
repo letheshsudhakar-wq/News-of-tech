@@ -4,6 +4,8 @@ from app.ai.llm_adapter import get_llm_adapter
 from app.core.auth import AuthenticatedUser, get_current_user, get_optional_user
 from app.core.cache import TTLCache
 from app.core.config import Settings, get_settings
+from app.core.observability import get_metrics_registry
+from app.core.rate_limit import rate_limit
 from app.db.personalization_repo import (
     InvalidInteractionError,
     SavedEditionNotFoundError,
@@ -53,13 +55,17 @@ def clear_interpret_cache() -> None:
 @router.post("/feed/interpret", response_model=FeedInterpretResponse)
 def interpret_feed_prompt(
     body: FeedInterpretRequest,
+    _rate: None = Depends(rate_limit("interpret", settings_limit_attr="rate_limit_interpret_per_min")),
     user: AuthenticatedUser | None = Depends(get_optional_user),
     settings: Settings = Depends(get_settings),
 ) -> FeedInterpretResponse:
     """Interpret natural-language feed prompt into structured filters and ranked stories."""
+    metrics = get_metrics_registry()
+    metrics.increment_counter("interpret_calls")
     cache_key = f"{user.id if user else 'anon'}:{body.limit}:{body.prompt.strip().lower()}"
     cached = _INTERPRET_TTL_CACHE.get(cache_key)
     if cached is not None:
+        metrics.increment_counter("interpret_cache_hits")
         return cached
 
     adapter = get_llm_adapter(settings, allow_fallback=True)
@@ -154,6 +160,7 @@ def get_personalized_feed(
 @router.post("/events", response_model=InteractionEventResponse)
 def track_event(
     body: InteractionEventRequest,
+    _rate: None = Depends(rate_limit("events", max_requests=120)),
     user: AuthenticatedUser = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ) -> InteractionEventResponse:
@@ -169,6 +176,8 @@ def track_event(
                 event_type=body.event_type,
                 reading_depth=body.reading_depth,
             )
+            if recorded:
+                get_metrics_registry().increment_counter("events_recorded")
     except InvalidInteractionError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,

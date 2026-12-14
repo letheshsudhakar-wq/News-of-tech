@@ -38,7 +38,11 @@ class _FakeConnection:
 def test_migration_files_exist_and_cover_core_entities() -> None:
     files = list_migration_files()
     names = [f.name for f in files]
-    assert names == ["0001_initial_schema.sql", "0002_rls_policies.sql"]
+    assert names == [
+        "0001_initial_schema.sql",
+        "0002_rls_policies.sql",
+        "0003_performance_indexes.sql",
+    ]
 
     schema_sql = files[0].read_text(encoding="utf-8")
     assert "CREATE EXTENSION IF NOT EXISTS vector;" in schema_sql

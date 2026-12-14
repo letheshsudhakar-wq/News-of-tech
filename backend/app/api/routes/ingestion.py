@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from app.core.auth import AuthenticatedUser, require_editorial_role
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import rate_limit
 from app.db.session import DatabaseNotConfiguredError, get_db_connection
 from app.ingestion.registry import PERMITTED_SOURCES
 from app.ingestion.service import run_ingestion
@@ -80,6 +81,7 @@ def list_permitted_sources(
 
 @router.post("/ingestion/run", response_model=IngestionRunResponse)
 def trigger_ingestion(
+    _rate: None = Depends(rate_limit("ingestion", max_requests=10)),
     _user: AuthenticatedUser = Depends(require_editorial_role),
     settings: Settings = Depends(get_settings),
 ) -> IngestionRunResponse:
