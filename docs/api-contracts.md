@@ -13,6 +13,9 @@ All Phase 1 schemas live in `contracts/types.ts` and `contracts/openapi.phase1.j
 | `GET /edition` | Implemented (P1-M4) | Daily curated edition (lead, editor's picks, visual briefs, in-depth, trending, topics) with last-verified fallback | `contracts/fixtures/edition.json` |
 | `GET /stories/{id}` | Implemented (P1-M4) | Full Quick Read & Deep Read story detail with claims, citations, timeline & corrections | `contracts/fixtures/story_detail.json` |
 | `GET /search` | Implemented (P1-M4) | Search published stories by query `q`, `topic`, `limit`, `offset` | `contracts/fixtures/search.json` |
+| `POST /editorial/pipeline/run` | Implemented (P2-M2, editorial role) | Run Research → Writing → Verification → Visual pipeline over pending clusters | — |
+| `GET /editorial/review-queue` | Implemented (P2-M2, editorial role) | List stories held for human editorial review or approval | — |
+| `POST /editorial/stories/{id}/approve`, `reject`, `corrections` | Implemented (P2-M2, editorial role) | Approve/publish (requires citations), reject/retract, or log public corrections | — |
 
 ## Using Mock Fixtures (Member 1)
 

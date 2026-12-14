@@ -21,7 +21,7 @@ Legend: `pending` | `in_progress` | `blocked` | `done`
 | Milestone | Task | Owner | Status | Dependencies | Acceptance Criteria |
 |---|---|---|---|---|---|
 | P2-M1 | Provider-independent LLM adapter + semantic event clustering | Member 2 | done | Phase 1 complete, LLM key | Adapter supports Gemini + OpenAI-compatible + deterministic fallback; untrusted source text isolated; semantic clustering groups related coverage (verified live on 169 raw items). |
-| P2-M2 | Editorial agent pipeline: Research, Writing, Verification, Visual agents + editorial approval & publishing service | Member 2 | pending | P2-M1 | Complete source-backed story passes pipeline; unverified/disputed claims held for review; generated visuals labeled; corrections supported. |
+| P2-M2 | Editorial agent pipeline: Research, Writing, Verification, Visual agents + editorial approval & publishing service | Member 2 | done | P2-M1 | Complete source-backed story passes pipeline; unverified/disputed claims held for review; generated visuals labeled; corrections supported. |
 | P2-M3 | Prompt-to-filter interpreter (`POST /feed/interpret`), personalized feed & baseline ranking (`GET /feed`), interaction tracking (`POST /events`), saved editions (`POST /saved`), history reset (`DELETE /preferences/history`) | Member 2 | pending | P2-M2 | Prompt filters validate schema; ranking uses 35/25/20/10/10 baseline weights; opt-out & history reset delete/stop personalization; tests pass. |
 | P2-M4 | Background ingestion/publishing jobs, caching, retries, graceful fallback, and full `frontend/lib/api` live integration | Member 2 | pending | P2-M3, P1-M5 | Frontend loads live stories & motion assets with zero UI/design regressions; fallback preserves last verified edition & static posters. |
 
