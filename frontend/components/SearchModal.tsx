@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, X, History } from "lucide-react";
 import { Story } from "@/lib/types";
+import { searchStoriesForUI } from "@/lib/api";
 import { SEARCH_HISTORY_KEY, useLocalHistory } from "@/lib/storage";
 
 interface SearchModalProps {
@@ -19,10 +20,31 @@ export function SearchModal({
   onClose,
 }: SearchModalProps) {
   const [query, setQuery] = useState("");
+  const [remoteSearch, setRemoteSearch] = useState<{
+    query: string;
+    items: Story[];
+  } | null>(null);
   const { history, addHistory, clearHistory } = useLocalHistory(
     SEARCH_HISTORY_KEY,
     5
   );
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!isOpen || !trimmed) {
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      searchStoriesForUI(trimmed, stories).then((matched) => {
+        if (active) setRemoteSearch({ query: trimmed, items: matched });
+      });
+    }, 200);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, query, stories]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -37,7 +59,10 @@ export function SearchModal({
 
   const q = query.trim().toLowerCase();
   const results = q
-    ? stories.filter(
+    ? (remoteSearch && remoteSearch.query === query.trim()
+        ? remoteSearch.items
+        : null) ??
+      stories.filter(
         (s) =>
           s.headline.toLowerCase().includes(q) ||
           s.summary.toLowerCase().includes(q) ||

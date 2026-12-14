@@ -211,6 +211,7 @@ def test_edition_fallback_and_cached_retention(monkeypatch: pytest.MonkeyPatch) 
             def _boom(_s):
                 raise RuntimeError("DB down")
 
+            stories_route._EDITION_TTL_CACHE.clear()
             monkeypatch.setattr(stories_route, "get_db_connection", _boom)
             retained_resp = client.get("/edition")
             assert retained_resp.status_code == 200

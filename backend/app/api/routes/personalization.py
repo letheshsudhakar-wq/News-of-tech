@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
 from app.ai.llm_adapter import get_llm_adapter
 from app.core.auth import AuthenticatedUser, get_current_user, get_optional_user
+from app.core.cache import TTLCache
 from app.core.config import Settings, get_settings
 from app.db.personalization_repo import (
     InvalidInteractionError,
@@ -41,6 +42,13 @@ from app.schemas.contracts import (
 
 router = APIRouter(tags=["personalization"])
 
+_INTERPRET_TTL_CACHE: TTLCache[FeedInterpretResponse] = TTLCache(ttl_seconds=120.0)
+
+
+def clear_interpret_cache() -> None:
+    """Clear cached prompt interpretation responses."""
+    _INTERPRET_TTL_CACHE.clear()
+
 
 @router.post("/feed/interpret", response_model=FeedInterpretResponse)
 def interpret_feed_prompt(
@@ -49,6 +57,11 @@ def interpret_feed_prompt(
     settings: Settings = Depends(get_settings),
 ) -> FeedInterpretResponse:
     """Interpret natural-language feed prompt into structured filters and ranked stories."""
+    cache_key = f"{user.id if user else 'anon'}:{body.limit}:{body.prompt.strip().lower()}"
+    cached = _INTERPRET_TTL_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
     adapter = get_llm_adapter(settings, allow_fallback=True)
     filters, used_llm = interpret_prompt(body.prompt, adapter=adapter)
 
@@ -73,13 +86,15 @@ def interpret_feed_prompt(
         profile=profile,
         limit=body.limit,
     )
-    return FeedInterpretResponse(
+    response = FeedInterpretResponse(
         prompt=body.prompt,
         filters=filters,
         used_llm=used_llm,
         total=len(ranked),
         items=ranked,
     )
+    _INTERPRET_TTL_CACHE.set(cache_key, response)
+    return response
 
 
 @router.get("/feed", response_model=FeedResponse)

@@ -14,6 +14,7 @@ All Phase 1 schemas live in `contracts/types.ts` and `contracts/openapi.phase1.j
 | `GET /stories/{id}` | Implemented (P1-M4) | Full Quick Read & Deep Read story detail with claims, citations, timeline & corrections | `contracts/fixtures/story_detail.json` |
 | `GET /search` | Implemented (P1-M4) | Search published stories by query `q`, `topic`, `limit`, `offset` | `contracts/fixtures/search.json` |
 | `POST /editorial/pipeline/run` | Implemented (P2-M2, editorial role) | Run Research → Writing → Verification → Visual pipeline over pending clusters | — |
+| `POST /editorial/jobs/daily` | Implemented (P2-M4, editorial role) | Run full daily ingestion → clustering → editorial job with retries & cache invalidation | — |
 | `GET /editorial/review-queue` | Implemented (P2-M2, editorial role) | List stories held for human editorial review or approval | — |
 | `POST /editorial/stories/{id}/approve`, `reject`, `corrections` | Implemented (P2-M2, editorial role) | Approve/publish (requires citations), reject/retract, or log public corrections | — |
 | `POST /feed/interpret` | Implemented (P2-M3) | Interpret natural-language prompt into structured filter chips & ranked stories | — |

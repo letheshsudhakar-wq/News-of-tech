@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
+from app.core.cache import TTLCache
 from app.core.config import Settings, get_settings
 from app.db.session import DatabaseNotConfiguredError, get_db_connection
 from app.db.stories_repo import (
@@ -20,6 +21,7 @@ from app.schemas.contracts import (
 router = APIRouter(tags=["stories"])
 
 _LAST_VERIFIED_EDITIONS: dict[str, EditionResponse] = {}
+_EDITION_TTL_CACHE: TTLCache[EditionResponse] = TTLCache(ttl_seconds=60.0)
 
 
 def _empty_fallback_edition() -> EditionResponse:
@@ -48,8 +50,9 @@ def _empty_fallback_edition() -> EditionResponse:
 
 
 def clear_edition_cache() -> None:
-    """Clear in-memory fallback edition cache (used by tests)."""
+    """Clear in-memory TTL and fallback edition caches."""
     _LAST_VERIFIED_EDITIONS.clear()
+    _EDITION_TTL_CACHE.clear()
 
 
 @router.get("/edition", response_model=EditionResponse)
@@ -59,11 +62,16 @@ def get_edition(
 ) -> EditionResponse:
     """Retrieve the current curated daily edition of published stories."""
     cache_key = topic.strip().lower() if topic and topic.strip() else "__all__"
+    fresh_cached = _EDITION_TTL_CACHE.get(cache_key)
+    if fresh_cached is not None:
+        return fresh_cached
+
     try:
         with get_db_connection(settings) as conn:
             edition = fetch_edition(conn, topic=topic)
             if edition.lead_story is not None:
                 _LAST_VERIFIED_EDITIONS[cache_key] = edition
+            _EDITION_TTL_CACHE.set(cache_key, edition)
             return edition
     except DatabaseNotConfiguredError:
         cached = _LAST_VERIFIED_EDITIONS.get(cache_key)

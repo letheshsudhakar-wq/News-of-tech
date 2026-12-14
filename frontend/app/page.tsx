@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { fetchEditionStoriesForUI } from "@/lib/api";
 import {
   BREAKING_NEWS,
   CATEGORIES,
@@ -27,6 +28,7 @@ import { SearchModal } from "@/components/SearchModal";
 const STORAGE_KEY = "not_saved_stories";
 
 export default function HomePage() {
+  const [stories, setStories] = useState<Story[]>(STORIES);
   const [editionRegion, setEditionRegion] =
     useState<EditionRegion>("Global Edition");
   const [activeCategory, setActiveCategory] =
@@ -47,6 +49,18 @@ export default function HomePage() {
   } | null>(null);
 
   useEffect(() => {
+    let active = true;
+    fetchEditionStoriesForUI().then(({ stories: loaded }) => {
+      if (active && loaded.length > 0) {
+        setStories(loaded);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedIds));
     } catch {
@@ -61,26 +75,26 @@ export default function HomePage() {
   };
 
   const openStoryById = (storyId: string) => {
-    const found = STORIES.find((s) => s.id === storyId);
+    const found = stories.find((s) => s.id === storyId);
     if (found) setSelectedStory({ story: found, mode: "quick" });
   };
 
   const filteredStories = useMemo(() => {
-    if (activeCategory === "todays-edition") return STORIES;
+    if (activeCategory === "todays-edition") return stories;
     if (activeCategory === "my-feed") {
-      return STORIES.filter((s) => savedIds.includes(s.id));
+      return stories.filter((s) => savedIds.includes(s.id));
     }
-    return STORIES.filter((s) => s.category === activeCategory);
-  }, [activeCategory, savedIds]);
+    return stories.filter((s) => s.category === activeCategory);
+  }, [activeCategory, savedIds, stories]);
 
   const featuredStory =
-    filteredStories.find((s) => s.isFeatured) ?? filteredStories[0] ?? STORIES[0];
+    filteredStories.find((s) => s.isFeatured) ?? filteredStories[0] ?? stories[0];
   const supportingStories = filteredStories
     .filter((s) => s.id !== featuredStory?.id)
     .slice(0, 2);
-  const editorsPicks = STORIES.filter((s) => s.isEditorsPick).slice(0, 3);
-  const livingVisuals = STORIES.filter((s) => s.isLivingVisual).slice(0, 3);
-  const inDepthStories = STORIES.filter((s) => s.isInDepth).slice(0, 3);
+  const editorsPicks = stories.filter((s) => s.isEditorsPick).slice(0, 3);
+  const livingVisuals = stories.filter((s) => s.isLivingVisual).slice(0, 3);
+  const inDepthStories = stories.filter((s) => s.isInDepth).slice(0, 3);
 
   const handleSelectTopic = (categoryId: CategoryId) => {
     setActiveCategory(categoryId);
@@ -151,7 +165,7 @@ export default function HomePage() {
         {/* Section F: AI News Desk */}
         <AINewsDesk
           suggestions={PROMPT_SUGGESTIONS}
-          stories={STORIES}
+          stories={stories}
           onSelectStory={(story) => setSelectedStory({ story, mode: "quick" })}
         />
 
@@ -194,7 +208,7 @@ export default function HomePage() {
       {/* Modals */}
       <SearchModal
         isOpen={searchOpen}
-        stories={STORIES}
+        stories={stories}
         onClose={() => setSearchOpen(false)}
         onSelectStory={(story) => setSelectedStory({ story, mode: "quick" })}
       />

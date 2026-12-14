@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Loader2, X, History } from "lucide-react";
 import { PromptSuggestionItem, Story } from "@/lib/types";
+import { interpretPromptForUI } from "@/lib/api";
 import { PROMPT_HISTORY_KEY, useLocalHistory } from "@/lib/storage";
 
 interface AINewsDeskProps {
@@ -26,7 +27,7 @@ export function AINewsDesk({
     4
   );
 
-  const runPrompt = (raw: string) => {
+  const runPrompt = async (raw: string) => {
     const trimmed = raw.trim();
     if (!trimmed) return;
 
@@ -34,31 +35,12 @@ export function AINewsDesk({
     setSubmittedPrompt(trimmed);
     addHistory(trimmed);
 
-    // Deterministic mock filtering for Phase 2 demonstration
-    setTimeout(() => {
-      const q = trimmed.toLowerCase();
-      const filtered = stories.filter((s) => {
-        if (
-          (q.includes("without gadgets") || q.includes("exclude gadgets")) &&
-          s.category === "gadgets"
-        ) {
-          return false;
-        }
-        return (
-          s.headline.toLowerCase().includes(q) ||
-          s.summary.toLowerCase().includes(q) ||
-          s.categoryLabel.toLowerCase().includes(q) ||
-          s.tags.some((t) => q.includes(t.toLowerCase())) ||
-          q.includes("briefing") ||
-          q.includes("india") ||
-          q.includes("ai") ||
-          q.includes("cyber")
-        );
-      });
-
-      setMatchedStories((filtered.length > 0 ? filtered : stories).slice(0, 3));
+    try {
+      const curated = await interpretPromptForUI(trimmed, stories);
+      setMatchedStories(curated);
+    } finally {
       setIsLoading(false);
-    }, 380);
+    }
   };
 
   const handleGenerate = (e: React.FormEvent) => {
