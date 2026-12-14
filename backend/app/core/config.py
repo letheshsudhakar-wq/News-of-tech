@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     supabase_jwt_audience: str = Field(default="authenticated", alias="SUPABASE_JWT_AUDIENCE")
     database_url: str | None = Field(default=None, alias="DATABASE_URL")
 
+    # LLM Provider (Phase 2 — provider-independent adapter)
+    llm_provider: str = Field(default="gemini", alias="LLM_PROVIDER")
+    llm_model: str = Field(default="gemini-2.5-flash", alias="LLM_MODEL")
+    llm_embedding_model: str = Field(default="text-embedding-004", alias="LLM_EMBEDDING_MODEL")
+    llm_api_key: str | None = Field(default=None, alias="LLM_API_KEY")
+    llm_base_url: str | None = Field(default=None, alias="LLM_BASE_URL")
+    llm_timeout_seconds: float = Field(default=30.0, alias="LLM_TIMEOUT_SECONDS")
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
