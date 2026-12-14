@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#171717"/>
+  <rect x="16" y="16" width="768" height="468" fill="none" stroke="#C9C3B7" stroke-opacity="0.25" stroke-width="1"/>
+  <defs>
+    <radialGradient id="g-indepth-cyber" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#C9C3B7" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#171717" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g-indepth-cyber)"/>
+  <polygon points="400,100 520,160 520,270 400,350 280,270 280,160" fill="none" stroke="#315FD5" stroke-width="2"/><polygon points="400,140 480,180 480,255 400,310 320,255 320,180" fill="#315FD5" fill-opacity="0.2" stroke="#F5F1E8" stroke-opacity="0.5"/>
+  <text x="40" y="455" fill="#F5F1E8" fill-opacity="0.65" font-family="Georgia, serif" font-size="16" letter-spacing="2">ZERO-TRUST & POST-QUANTUM SECURITY</text>
+</svg>

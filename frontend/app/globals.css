@@ -1,3 +1,63 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #F5F1E8;
+  --bg-paper-secondary: #E5DED0;
+  --ink-primary: #171717;
+  --ink-secondary: #66645F;
+  --accent-blue: #315FD5;
+  --divider: #C9C3B7;
+}
+
+@theme inline {
+  --color-paper: var(--bg-paper);
+  --color-paper-secondary: var(--bg-paper-secondary);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-secondary);
+  --color-accent: var(--accent-blue);
+  --color-divider: var(--divider);
+  --font-masthead: var(--font-masthead), "Times New Roman", serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  background-image: radial-gradient(rgba(23, 23, 23, 0.03) 0.5px, transparent 0.5px);
+  background-size: 16px 16px;
+}
+
+/* Editorial scrollbar hiding for horizontal nav on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
