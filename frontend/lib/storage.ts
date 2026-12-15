@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { InteractionEvent, InteractionEventType, UserPreferences } from "./types";
+import {
+  InteractionEvent,
+  InteractionEventType,
+  UserPreferences,
+} from "./types";
 
 const SAVED_KEY = "not_saved_stories";
 const PREFS_KEY = "not_user_preferences";
@@ -17,7 +21,7 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 
 export function trackInteraction(
   type: InteractionEventType,
-  targetId: string
+  targetId: string,
 ): InteractionEvent {
   // Phase 2: Local event hook ready for Member 2's POST /events endpoint
   return {
@@ -28,35 +32,26 @@ export function trackInteraction(
 }
 
 export function useSavedStories() {
-  const [savedIds, setSavedIds] = useState<string[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = window.localStorage.getItem(SAVED_KEY);
-      return raw ? (JSON.parse(raw) as string[]) : [];
-    } catch {
-      return [];
-    }
-  });
-
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   useEffect(() => {
-    const sync = () => {
+    function sync() {
       try {
-        const raw = window.localStorage.getItem(SAVED_KEY);
-        setSavedIds(raw ? (JSON.parse(raw) as string[]) : []);
-      } catch {
-        // ignore
-      }
-    };
+        setSavedIds(JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]"));
+      } catch {}
+    }
+    const timer = setTimeout(sync, 0);
     window.addEventListener("storage", sync);
     window.addEventListener("not:saved-updated", sync);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("storage", sync);
       window.removeEventListener("not:saved-updated", sync);
     };
   }, []);
 
-  const toggleSave = useCallback((id: string) => {
-    setSavedIds((prev) => {
+  const toggleSave = useCallback(
+    (id: string) => {
+      const prev = savedIds;
       const exists = prev.includes(id);
       const next = exists ? prev.filter((item) => item !== id) : [id, ...prev];
       try {
@@ -66,23 +61,28 @@ export function useSavedStories() {
         // ignore
       }
       trackInteraction(exists ? "article_unsaved" : "article_saved", id);
-      return next;
-    });
-  }, []);
+      setSavedIds(next);
+    },
+    [savedIds],
+  );
 
   return { savedIds, toggleSave };
 }
 
 export function useUserPreferences() {
-  const [preferences, setPreferences] = useState<UserPreferences>(() => {
-    if (typeof window === "undefined") return DEFAULT_PREFERENCES;
-    try {
-      const raw = window.localStorage.getItem(PREFS_KEY);
-      return raw ? (JSON.parse(raw) as UserPreferences) : DEFAULT_PREFERENCES;
-    } catch {
-      return DEFAULT_PREFERENCES;
-    }
-  });
+  const [preferences, setPreferences] =
+    useState<UserPreferences>(DEFAULT_PREFERENCES);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        setPreferences(
+          JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null") ??
+            DEFAULT_PREFERENCES,
+        );
+      } catch {}
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const savePrefs = useCallback((next: UserPreferences) => {
     setPreferences(next);
@@ -100,15 +100,15 @@ export function useUserPreferences() {
         ? preferences.followedTopics.filter((t) => t !== topicId)
         : [...preferences.followedTopics, topicId];
       const excludedTopics = preferences.excludedTopics.filter(
-        (t) => t !== topicId
+        (t) => t !== topicId,
       );
       trackInteraction(
         isFollowed ? "topic_unfollowed" : "topic_followed",
-        topicId
+        topicId,
       );
       savePrefs({ ...preferences, followedTopics, excludedTopics });
     },
-    [preferences, savePrefs]
+    [preferences, savePrefs],
   );
 
   const toggleExcludeTopic = useCallback(
@@ -118,11 +118,11 @@ export function useUserPreferences() {
         ? preferences.excludedTopics.filter((t) => t !== topicId)
         : [...preferences.excludedTopics, topicId];
       const followedTopics = preferences.followedTopics.filter(
-        (t) => t !== topicId
+        (t) => t !== topicId,
       );
       savePrefs({ ...preferences, followedTopics, excludedTopics });
     },
-    [preferences, savePrefs]
+    [preferences, savePrefs],
   );
 
   const resetPreferences = useCallback(() => {
@@ -139,15 +139,15 @@ export function useUserPreferences() {
 }
 
 export function useLocalHistory(key: string, maxItems = 5) {
-  const [history, setHistory] = useState<string[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = window.localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as string[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [history, setHistory] = useState<string[]>([]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        setHistory(JSON.parse(localStorage.getItem(key) ?? "[]"));
+      } catch {}
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [key]);
 
   const addHistory = useCallback(
     (item: string) => {
@@ -156,7 +156,7 @@ export function useLocalHistory(key: string, maxItems = 5) {
       setHistory((prev) => {
         const next = [trimmed, ...prev.filter((i) => i !== trimmed)].slice(
           0,
-          maxItems
+          maxItems,
         );
         try {
           window.localStorage.setItem(key, JSON.stringify(next));
@@ -166,7 +166,7 @@ export function useLocalHistory(key: string, maxItems = 5) {
         return next;
       });
     },
-    [key, maxItems]
+    [key, maxItems],
   );
 
   const clearHistory = useCallback(() => {
@@ -182,3 +182,47 @@ export function useLocalHistory(key: string, maxItems = 5) {
 }
 
 export { PROMPT_HISTORY_KEY, SEARCH_HISTORY_KEY };
+
+export function rememberStory(id: string) {
+  try {
+    const read = (): UserPreferences =>
+      JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null") ??
+      DEFAULT_PREFERENCES;
+    const prefs = read();
+    if (!prefs.remember) return;
+    prefs.recent = [id, ...(prefs.recent ?? []).filter((i) => i !== id)].slice(
+      0,
+      20,
+    );
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    let y = prefs.positions?.[id] ?? 0;
+    const frame = requestAnimationFrame(() => {
+      if (y && !location.hash && !window.scrollY)
+        window.scrollTo({ top: y, behavior: "instant" });
+    });
+    const scroll = () => {
+      y = window.scrollY;
+    };
+    function persist() {
+      try {
+        const current = read();
+        if (current.remember && current.recent?.includes(id))
+          localStorage.setItem(
+            PREFS_KEY,
+            JSON.stringify({
+              ...current,
+              positions: { ...current.positions, [id]: y },
+            }),
+          );
+      } catch {}
+    }
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("pagehide", persist);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("pagehide", persist);
+      persist();
+    };
+  } catch {}
+}

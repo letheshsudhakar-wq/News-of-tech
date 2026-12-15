@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EditionRegion } from "@/lib/types";
 
 interface MastheadProps {
@@ -29,6 +30,17 @@ export function Masthead({ editionRegion }: MastheadProps) {
             </p>
             <span className="h-px flex-1 bg-divider" aria-hidden="true" />
           </div>
+          <nav
+            aria-label="Edition tools"
+            className="mt-2 flex items-center gap-5 text-xs font-semibold text-accent"
+          >
+            <Link className="py-2" href="/briefing">
+              Daily briefing
+            </Link>
+            <Link className="py-2" href="/compare">
+              Compare AI coverage
+            </Link>
+          </nav>
         </div>
       </div>
     </header>

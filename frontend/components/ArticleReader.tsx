@@ -10,18 +10,33 @@ import { SaveButton } from "./SaveButton";
 import { ShareButton } from "./ShareButton";
 import { ReadingProgress } from "./ReadingProgress";
 
+import { StoryContext } from "./StoryContext";
+import { ArticleAudioPlayer } from "./Audio";
+import { contextFor, rank } from "@/lib/editorial";
+import { rememberStory, useUserPreferences } from "@/lib/storage";
 interface ArticleReaderProps {
+  context: ReturnType<typeof contextFor>;
   story: Story;
   relatedStories: Story[];
 }
 
-export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
+export function ArticleReader({
+  story,
+  relatedStories: pool,
+  context,
+}: ArticleReaderProps) {
   const [mode, setMode] = useState<"quick" | "deep">("deep");
   const { savedIds, toggleSave } = useSavedStories();
+  const { preferences } = useUserPreferences();
+  const recommendations = rank(pool, preferences, savedIds, story).slice(0, 3);
+  const relatedStories = recommendations.map((r) =>
+    pool.find((s) => s.id === r.id)!,
+  );
   const isSaved = savedIds.includes(story.id);
 
   useEffect(() => {
     trackInteraction("article_opened", story.id);
+    return rememberStory(story.id);
   }, [story.id]);
 
   return (
@@ -30,7 +45,7 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
 
       {/* Top Editorial Bar */}
       <div className="border-b border-divider bg-paper/95">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-ink"
@@ -60,18 +75,27 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
 
       <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-ink-muted">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-4 flex items-center gap-2 text-xs text-ink-muted"
+        >
           <Link href="/" className="hover:text-ink">
             Home
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href={`/topics/${story.category}`} className="text-accent hover:underline">
+          <Link
+            href={`/topics/${story.category}`}
+            className="text-accent hover:underline"
+          >
             {story.categoryLabel}
           </Link>
         </nav>
 
         {/* Header */}
         <header className="border-b border-divider pb-6">
+          <p className="text-accent text-xs mb-3">
+            Sample edition · Demo reporting
+          </p>
           <h1 className="font-serif text-3xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl">
             {story.headline}
           </h1>
@@ -118,6 +142,7 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              aria-pressed={mode === "quick"}
               onClick={() => setMode("quick")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
                 mode === "quick"
@@ -130,6 +155,7 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
             </button>
             <button
               type="button"
+              aria-pressed={mode === "deep"}
               onClick={() => setMode("deep")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
                 mode === "deep"
@@ -143,6 +169,17 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
           </div>
         </div>
 
+        <ArticleAudioPlayer
+          track={{
+            title: story.headline,
+            text:
+              story.headline +
+              ". " +
+              (mode === "quick" ? story.quickRead : story.deepRead.join(" ")),
+            url: mode === "deep" ? story.audioUrl : undefined,
+          }}
+        />
+        <div className="mb-5" />
         {/* Reading Body */}
         {mode === "quick" ? (
           <section aria-label="Quick Read" className="space-y-6">
@@ -209,6 +246,7 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
           </section>
         )}
 
+        {context && <StoryContext data={context} />}
         {/* Tags & Sources */}
         <footer className="mt-10 border-t border-divider pt-6">
           <div className="flex flex-wrap gap-2">
@@ -227,17 +265,23 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
               Source Attribution
             </h3>
             <ul className="mt-2 space-y-1.5 text-xs text-ink-muted">
-              {(story.sources ?? [
-                {
-                  title: story.sourceName,
-                  publisher: story.sourceName,
-                  url: story.sourceUrl,
-                },
-              ]).map((src, i) => (
+              {(
+                story.sources ?? [
+                  {
+                    title: story.sourceName,
+                    publisher: story.sourceName,
+                    url: story.sourceUrl,
+                  },
+                ]
+              ).map((src, i) => (
                 <li key={i} className="flex items-center gap-1.5">
-                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <ExternalLink
+                    className="h-3 w-3 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>
-                    {src.title} — <strong className="text-ink">{src.publisher}</strong>
+                    {src.title} —{" "}
+                    <strong className="text-ink">{src.publisher}</strong>
                   </span>
                 </li>
               ))}
@@ -247,24 +291,29 @@ export function ArticleReader({ story, relatedStories }: ArticleReaderProps) {
 
         {/* Related Stories */}
         {relatedStories.length > 0 && (
-          <section aria-label="Related Stories" className="mt-12 border-t border-ink pt-6">
+          <section
+            aria-label="Related Stories"
+            className="mt-12 border-t border-ink pt-6"
+          >
             <h2 className="font-serif text-2xl font-bold text-ink">
               Related Stories
             </h2>
             <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3">
-              {relatedStories.map((rel) => (
+              {relatedStories.map((rel, i) => (
                 <Link
                   key={rel.id}
                   href={`/article/${rel.slug}`}
                   className="group border border-divider bg-paper p-4 transition-colors hover:border-ink"
                 >
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
-                    {rel.categoryLabel}
+                    {recommendations[i].reason} · {rel.categoryLabel}
                   </span>
                   <h3 className="mt-1 font-serif text-base font-bold leading-snug text-ink group-hover:text-accent">
                     {rel.headline}
                   </h3>
-                  <p className="mt-2 text-xs text-ink-muted">{rel.readingTime}</p>
+                  <p className="mt-2 text-xs text-ink-muted">
+                    {rel.readingTime}
+                  </p>
                 </Link>
               ))}
             </div>

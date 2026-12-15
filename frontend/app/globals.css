@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg-paper: #F5F1E8;
-  --bg-paper-secondary: #E5DED0;
+  --bg-paper: #f5f1e8;
+  --bg-paper-secondary: #e5ded0;
   --ink-primary: #171717;
-  --ink-secondary: #66645F;
-  --accent-blue: #315FD5;
-  --divider: #C9C3B7;
+  --ink-secondary: #66645f;
+  --accent-blue: #315fd5;
+  --divider: #c9c3b7;
 }
 
 @theme inline {
@@ -34,7 +34,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  background-image: radial-gradient(rgba(23, 23, 23, 0.03) 0.5px, transparent 0.5px);
+  background-image: radial-gradient(
+    rgba(23, 23, 23, 0.03) 0.5px,
+    transparent 0.5px
+  );
   background-size: 16px 16px;
 }
 
@@ -54,10 +57,115 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.desk {
+  font-size: 0.91rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.desk :is(section, figure) {
+  border-top: 1px solid var(--ink-primary);
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+.desk h2 {
+  font:
+    700 1.45rem var(--font-serif),
+    Georgia,
+    serif;
+  margin-bottom: 0.8rem;
+}
+.desk small {
+  color: #244ab1;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+}
+.desk :is(button, select, input:not([type="checkbox"])) {
+  border: 1px solid var(--divider);
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  min-height: 40px;
+  max-width: 100%;
+}
+.desk :is(button, select, summary) {
+  cursor: pointer;
+}
+.desk button:is(:hover, [aria-pressed="true"]) {
+  background: var(--ink-primary);
+  color: var(--bg-paper);
+}
+.desk a {
+  color: #244ab1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.desk nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.desk :is(th, td) {
+  border-block: 1px solid var(--divider);
+  padding: 1rem;
+  vertical-align: top;
+}
+.desk details {
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 0.4rem;
+}
+.desk summary {
+  padding: 0.65rem 0;
+  font-weight: 600;
+}
+.desk details p {
+  margin-bottom: 0.7rem;
+}
+body:has(aside[aria-label="Listening controls"]:not([hidden])) {
+  padding-bottom: 15rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk details[open] > :not(summary) {
+    animation: reveal 0.18s ease-out;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.4;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .desk .animate-pulse {
+    animation: none;
+  }
+}
+
+body[data-cached]::before {
+  content: "Cached article · May be outdated";
+  display: block;
+  background: #171717;
+  color: #f5f1e8;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.desk :is(button, select, input):focus-visible {
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .desk :is(button, select, summary) {
+    min-height: 44px;
   }
 }

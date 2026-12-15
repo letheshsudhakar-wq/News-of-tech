@@ -1,5 +1,6 @@
 "use client";
 
+import { rank } from "@/lib/editorial";
 import Link from "next/link";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { CATEGORIES, PROMPT_SUGGESTIONS, STORIES } from "@/lib/mock-news";
@@ -10,7 +11,7 @@ import { LivingVisualCard } from "@/components/LivingVisualCard";
 import { SaveButton } from "@/components/SaveButton";
 
 const TOPIC_OPTIONS = CATEGORIES.filter(
-  (c) => c.id !== "todays-edition" && c.id !== "my-feed"
+  (c) => c.id !== "todays-edition" && c.id !== "my-feed",
 );
 
 export default function MyFeedPage() {
@@ -23,15 +24,13 @@ export default function MyFeedPage() {
     resetPreferences,
   } = useUserPreferences();
 
-  const personalizedStories = STORIES.filter((story) => {
-    if (preferences.excludedTopics.includes(story.category)) return false;
-    if (preferences.followedTopics.length === 0) return true;
-    return preferences.followedTopics.includes(story.category);
-  });
-
-  const leadStory = personalizedStories[0] ?? STORIES[0];
-  const recommended = personalizedStories.slice(1);
-  const livingVisuals = STORIES.filter((s) => s.isLivingVisual).slice(0, 3);
+  const ranking = rank(STORIES, preferences, savedIds);
+  const [leadStory, ...remaining] = ranking.map((r) =>
+    STORIES.find((s) => s.id === r.id)!,
+  );
+  const livingVisuals = remaining.filter((s) => s.isLivingVisual).slice(0, 3);
+  const recommended = remaining.filter((s) => !livingVisuals.includes(s));
+  const reasons = new Map(ranking.map((r) => [r.id, r.reason]));
 
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -96,10 +95,10 @@ export default function MyFeedPage() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {TOPIC_OPTIONS.map((topic) => {
                   const isFollowed = preferences.followedTopics.includes(
-                    topic.id
+                    topic.id,
                   );
                   const isExcluded = preferences.excludedTopics.includes(
-                    topic.id
+                    topic.id,
                   );
                   return (
                     <div
@@ -188,37 +187,69 @@ export default function MyFeedPage() {
           </div>
         </section>
 
-        {/* Personalized Lead Story */}
-        <section aria-label="Personalized Lead Story" className="border-b border-divider pb-8">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-            Lead for You · {leadStory.categoryLabel}
-          </span>
-          <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <Link href={`/article/${leadStory.slug}`} className="group max-w-3xl">
-              <h2 className="font-serif text-3xl font-bold leading-tight text-ink group-hover:text-accent">
-                {leadStory.headline}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                {leadStory.summary}
-              </p>
-            </Link>
-            <SaveButton
-              isSaved={savedIds.includes(leadStory.id)}
-              onToggle={() => toggleSave(leadStory.id)}
-              label={leadStory.headline}
-            />
-          </div>
-        </section>
-
-        {/* Recommended Stories */}
+        <div className="desk mb-6">
+          <p>
+            Ranked by followed topics, shared tags, AI coverage, saved stories
+            and optional recent reads. Muted topics stay hidden.
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!preferences.remember}
+              onChange={(e) =>
+                savePrefs({
+                  ...preferences,
+                  remember: e.target.checked,
+                  recent: [],
+                  positions: {},
+                })
+              }
+            />{" "}
+            Remember reading history on this device
+          </label>{" "}
+          <button
+            onClick={() =>
+              savePrefs({ ...preferences, recent: [], positions: {} })
+            }
+          >
+            Clear reading history ({preferences.recent?.length ?? 0})
+          </button>
+        </div>
+        {leadStory && (
+          <section
+            aria-label="Personalized Lead Story"
+            className="border-b border-divider pb-8"
+          >
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+              {ranking[0].reason} · {leadStory.categoryLabel}
+            </span>
+            <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <Link
+                href={`/article/${leadStory.slug}`}
+                className="group max-w-3xl"
+              >
+                <h2 className="font-serif text-3xl font-bold leading-tight text-ink group-hover:text-accent">
+                  {leadStory.headline}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {leadStory.summary}
+                </p>
+              </Link>
+              <SaveButton
+                isSaved={savedIds.includes(leadStory.id)}
+                onToggle={() => toggleSave(leadStory.id)}
+                label={leadStory.headline}
+              />
+            </div>
+          </section>
+        )}
         <section aria-label="Recommended Stories" className="py-8">
           <h2 className="font-serif text-2xl font-bold text-ink">
-            Recommended in Your Edition
+            Recommended for you
           </h2>
           {recommended.length === 0 ? (
             <p className="mt-3 text-sm text-ink-muted">
-              No stories match your current topic filters. Try following more
-              topics above.
+              No additional stories match. Try unmuting a topic.
             </p>
           ) : (
             <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -229,7 +260,7 @@ export default function MyFeedPage() {
                 >
                   <div>
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
-                      {story.categoryLabel}
+                      {reasons.get(story.id)} · {story.categoryLabel}
                     </span>
                     <Link href={`/article/${story.slug}`}>
                       <h3 className="mt-1 font-serif text-lg font-bold leading-snug text-ink hover:text-accent">
@@ -255,22 +286,30 @@ export default function MyFeedPage() {
           )}
         </section>
 
-        {/* Living Visuals */}
-        <section aria-label="Living Visuals" className="border-t border-divider pt-8">
-          <h2 className="mb-5 font-serif text-2xl font-bold text-ink">
-            Living Visuals
-          </h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {livingVisuals.map((story) => (
-              <LivingVisualCard
-                key={story.id}
-                story={story}
-                isSaved={savedIds.includes(story.id)}
-                onToggleSave={toggleSave}
-              />
-            ))}
-          </div>
-        </section>
+        {livingVisuals.length > 0 && (
+          <section
+            aria-label="Living Visuals"
+            className="border-t border-divider pt-8"
+          >
+            <h2 className="mb-5 font-serif text-2xl font-bold text-ink">
+              Living Visuals
+            </h2>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {livingVisuals.map((story) => (
+                <div key={story.id}>
+                  <p className="mb-2 text-xs text-accent">
+                    {reasons.get(story.id)}
+                  </p>
+                  <LivingVisualCard
+                    story={story}
+                    isSaved={savedIds.includes(story.id)}
+                    onToggleSave={toggleSave}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

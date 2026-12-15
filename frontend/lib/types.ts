@@ -21,6 +21,7 @@ export interface SourceReference {
 }
 
 export interface Story {
+  audioUrl?: string;
   id: string;
   slug: string;
   headline: string;
@@ -96,6 +97,9 @@ export type ReadingDepthPreference = "quick" | "balanced" | "deep";
 export type TimeRangePreference = "24h" | "7d" | "30d";
 
 export interface UserPreferences {
+  remember?: boolean;
+  recent?: string[];
+  positions?: Record<string, number>;
   followedTopics: string[];
   excludedTopics: string[];
   readingDepth: ReadingDepthPreference;
