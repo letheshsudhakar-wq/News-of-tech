@@ -20,7 +20,7 @@ export function EditionShell({
         <Link href="/compare">Compare</Link>
         <Link href="/my-feed">My Feed</Link>
       </nav>
-      <small>News of Tech · Sample archive</small>
+      <small>News of Tech</small>
       <h1 className="font-serif font-bold text-4xl mb-5">{title}</h1>
       {children}
     </main>

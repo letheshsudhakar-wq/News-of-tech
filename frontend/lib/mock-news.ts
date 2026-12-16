@@ -1,23 +1,4 @@
-import {
-  BreakingNewsItem,
-  CategoryItem,
-  PromptSuggestionItem,
-  Story,
-  TopicTile,
-  TrendingItem,
-} from "./types";
-
-export const CATEGORIES: CategoryItem[] = [
-  { id: "todays-edition", label: "Today's Edition" },
-  { id: "ai", label: "Artificial Intelligence" },
-  { id: "startups", label: "Startups" },
-  { id: "big-tech", label: "Big Tech" },
-  { id: "gadgets", label: "Gadgets" },
-  { id: "cybersecurity", label: "Cybersecurity" },
-  { id: "science-space", label: "Science & Space" },
-  { id: "evs-robotics", label: "EVs & Robotics" },
-  { id: "my-feed", label: "My Feed" },
-];
+import { BreakingNewsItem, Story, TopicTile, TrendingItem } from "./types";
 
 export const BREAKING_NEWS: BreakingNewsItem[] = [
   {
@@ -50,8 +31,7 @@ export const STORIES: Story[] = [
   {
     id: "story-gemini-multimodal",
     slug: "next-gen-multimodal-reasoning-architecture",
-    headline:
-      "Next-Gen Multimodal Models Redefine Real-Time Agentic Reasoning",
+    headline: "Next-Gen Multimodal Models Redefine Real-Time Agentic Reasoning",
     summary:
       "A new wave of native multimodal architectures pairs long-context memory with deterministic tool execution, shifting AI from chat interfaces to autonomous workflows.",
     category: "ai",
@@ -77,7 +57,11 @@ export const STORIES: Story[] = [
     whyItMatters:
       "Eliminating brittle multi-model pipelines lowers operational complexity and makes real-time agentic workflows viable for engineering teams.",
     sources: [
-      { title: "News of Tech Research Brief (Demo)", publisher: "News of Tech", url: "#demo-source" },
+      {
+        title: "News of Tech Research Brief (Demo)",
+        publisher: "News of Tech",
+        url: "#demo-source",
+      },
     ],
     deepRead: [
       "For the past three years, enterprise AI deployments relied on brittle pipelines: one model to transcribe audio, another to parse documents, and a third to reason over text. Each handoff introduced latency and compounded error rates.",
@@ -285,7 +269,8 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "ai",
     title: "Artificial Intelligence",
     subtitle: "Models · Agents · Safety",
-    description: "Foundation models, multimodal reasoning, agentic workflows, and AI safety.",
+    description:
+      "Foundation models, multimodal reasoning, agentic workflows, and AI safety.",
     categoryId: "ai",
     imageUrl: "/images/hero-ai.svg",
   },
@@ -294,7 +279,8 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "startups",
     title: "Startups",
     subtitle: "Funding · DeepTech · Founders",
-    description: "Venture capital, sovereign deeptech, and emerging founder ecosystems.",
+    description:
+      "Venture capital, sovereign deeptech, and emerging founder ecosystems.",
     categoryId: "startups",
     imageUrl: "/images/indepth-india.svg",
   },
@@ -303,7 +289,8 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "big-tech",
     title: "Big Tech",
     subtitle: "Silicon · Cloud · Platforms",
-    description: "Hyperscale infrastructure, custom silicon, and platform strategy.",
+    description:
+      "Hyperscale infrastructure, custom silicon, and platform strategy.",
     categoryId: "big-tech",
     imageUrl: "/images/visual-chips.svg",
   },
@@ -312,7 +299,8 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "science-space",
     title: "Space",
     subtitle: "Launchers · Satellites · Science",
-    description: "Reusable orbital launch systems, satellite constellations, and space science.",
+    description:
+      "Reusable orbital launch systems, satellite constellations, and space science.",
     categoryId: "science-space",
     imageUrl: "/images/visual-space.svg",
   },
@@ -321,7 +309,8 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "evs-robotics",
     title: "Robotics",
     subtitle: "Physical AI · Humanoids · Lab",
-    description: "Embodied intelligence, dexterous manipulation, and autonomous systems.",
+    description:
+      "Embodied intelligence, dexterous manipulation, and autonomous systems.",
     categoryId: "evs-robotics",
     imageUrl: "/images/visual-robotics.svg",
   },
@@ -330,7 +319,8 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "cybersecurity",
     title: "Cybersecurity",
     subtitle: "Zero Trust · Quantum · Defense",
-    description: "Post-quantum cryptography, zero-trust architecture, and enterprise defense.",
+    description:
+      "Post-quantum cryptography, zero-trust architecture, and enterprise defense.",
     categoryId: "cybersecurity",
     imageUrl: "/images/indepth-cyber.svg",
   },
@@ -339,7 +329,8 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "electric-vehicles",
     title: "Electric Vehicles",
     subtitle: "Batteries · Autonomy · Grid",
-    description: "Solid-state battery chemistry, autonomous driving, and grid integration.",
+    description:
+      "Solid-state battery chemistry, autonomous driving, and grid integration.",
     categoryId: "evs-robotics",
     imageUrl: "/images/topic-ev.svg",
   },
@@ -348,36 +339,9 @@ export const EXPLORE_TOPICS: TopicTile[] = [
     slug: "gadgets",
     title: "Consumer Technology",
     subtitle: "Spatial · Wearables · Audio",
-    description: "Lightweight spatial optics, next-gen wearables, and personal computing.",
+    description:
+      "Lightweight spatial optics, next-gen wearables, and personal computing.",
     categoryId: "gadgets",
     imageUrl: "/images/topic-gadgets.svg",
-  },
-];
-
-export const PROMPT_SUGGESTIONS: PromptSuggestionItem[] = [
-  {
-    id: "p-1",
-    label: "Latest AI breakthroughs",
-    prompt: "Show me the latest AI breakthroughs.",
-  },
-  {
-    id: "p-2",
-    label: "Indian startups & funding",
-    prompt: "Indian startups and funding news.",
-  },
-  {
-    id: "p-3",
-    label: "Cybersecurity",
-    prompt: "Everything happening in cybersecurity.",
-  },
-  {
-    id: "p-4",
-    label: "Global tech, no gadgets",
-    prompt: "Global technology news without gadgets.",
-  },
-  {
-    id: "p-5",
-    label: "5-minute tech briefing",
-    prompt: "Give me a five-minute tech briefing.",
   },
 ];

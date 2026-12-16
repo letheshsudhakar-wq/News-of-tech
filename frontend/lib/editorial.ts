@@ -74,6 +74,8 @@ export function entities(stories: Story[]): Entity[] {
 
 // Only the local Dec 2026 fixtures use display timestamps.
 export function stamp(s: Story) {
+  if (/^\d{4}-/.test(s.publishedAt))
+    return new Date(s.publishedAt).toISOString();
   const [, day, time] =
     /^Dec (\d+), 2026 · (\d\d:\d\d) IST$/.exec(s.publishedAt) ?? [];
   return day
@@ -90,12 +92,14 @@ export function editions(stories: Story[]): Briefing[] {
   });
 }
 export function coverage(stories: Story[]): Dataset {
+  const sample = !stories.some((s) => /^\d{4}-/.test(s.publishedAt));
   return {
-    title: "Inside the sample edition",
+    title: sample ? "Inside the sample edition" : "Published coverage",
     unit: "articles",
-    summary:
-      "Published stories per day across all desks. Counts describe the sample archive only.",
-    source: "News of Tech sample archive",
+    summary: sample
+      ? "Published stories per day across all desks. Counts describe the sample archive only."
+      : "Counts by UTC publication day in this selection.",
+    source: sample ? "News of Tech sample archive" : "News of Tech edition",
     href: "/briefing",
     updated: editions(stories)[0]?.updated ?? "",
     points: editions(stories)

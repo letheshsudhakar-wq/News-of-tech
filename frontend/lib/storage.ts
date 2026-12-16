@@ -1,4 +1,5 @@
 "use client";
+import { demo } from "./integration/api";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -7,10 +8,12 @@ import {
   UserPreferences,
 } from "./types";
 
-const SAVED_KEY = "not_saved_stories";
-const PREFS_KEY = "not_user_preferences";
-const PROMPT_HISTORY_KEY = "not_prompt_history";
-const SEARCH_HISTORY_KEY = "not_search_history";
+const SAVED_KEY = demo ? "not_saved_stories" : "not_published_saved";
+const PREFS_KEY = demo ? "not_user_preferences" : "not_published_preferences";
+const PROMPT_HISTORY_KEY = demo
+  ? "not_prompt_history"
+  : "not_published_prompts";
+const SEARCH_HISTORY_KEY = demo ? "not_search_history" : "not_published_search";
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   followedTopics: ["ai", "startups"],
@@ -66,7 +69,12 @@ export function useSavedStories() {
     [savedIds],
   );
 
-  return { savedIds, toggleSave };
+  function mergeSaved(ids: string[]) {
+    const next = [...new Set([...savedIds, ...ids])];
+    localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event("not:saved-updated"));
+  }
+  return { savedIds, toggleSave, mergeSaved };
 }
 
 export function useUserPreferences() {

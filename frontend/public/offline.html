@@ -36,7 +36,53 @@
         if (!name.startsWith("not-public-")) continue;
         const cache = await caches.open(name);
         for (const req of await cache.keys()) {
-          const path = new URL(req.url).pathname;
+          const path = new URL(req.url).pathname.replace(
+            /^\/offline-story/,
+            "",
+          );
+          if (
+            path === location.pathname &&
+            req.url.includes("/offline-story/")
+          ) {
+            const story = await (await cache.match(req)).json();
+            const main = document.querySelector("main");
+            main.querySelector("h2").textContent = story.headline;
+            main.querySelector("p").textContent =
+              "Offline copy saved " +
+              story.cached +
+              " · " +
+              story.publisher +
+              " · Published " +
+              story.published +
+              " · May be outdated";
+            const anchor = main.querySelector("a");
+            for (const text of story.paragraphs) {
+              const p = document.createElement("p");
+              p.textContent = text;
+              main.insertBefore(p, anchor);
+            }
+            const button = document.createElement("button");
+            const ids = () =>
+              JSON.parse(localStorage.getItem("not_published_saved") || "[]");
+            const update = () =>
+              (button.textContent = ids().includes(story.id)
+                ? "Remove bookmark"
+                : "Save article");
+            button.onclick = () => {
+              const old = ids();
+              localStorage.setItem(
+                "not_published_saved",
+                JSON.stringify(
+                  old.includes(story.id)
+                    ? old.filter((i) => i !== story.id)
+                    : [...old, story.id],
+                ),
+              );
+              update();
+            };
+            update();
+            main.insertBefore(button, anchor);
+          }
           if (!path.startsWith("/article/")) continue;
           if (!list.children.length) list.textContent = "";
           const link = document.createElement("a");

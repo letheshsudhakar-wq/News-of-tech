@@ -1,4 +1,5 @@
 "use client";
+import { demo } from "@/lib/integration/api";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 interface Prompt extends Event {
@@ -30,9 +31,12 @@ export function Install() {
     window.addEventListener("offline", update);
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw.js")
+        .register("/sw.js?edition=" + (demo ? "sample" : "public"), {
+          updateViaCache: "none",
+        })
         .then(async () => {
           const worker = (await navigator.serviceWorker.ready).active;
+          if (!demo) return;
           const paths = performance
             .getEntriesByType("resource")
             .map((r) => r.name)

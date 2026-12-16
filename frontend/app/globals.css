@@ -169,3 +169,29 @@ body[data-cached]::before {
     min-height: 44px;
   }
 }
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+main,
+section,
+article {
+  overflow-wrap: anywhere;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #244ab1;
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  button,
+  select {
+    min-height: 40px;
+  }
+  button[aria-label] {
+    min-width: 36px;
+  }
+}

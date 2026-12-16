@@ -11,8 +11,6 @@ export function Masthead({ editionRegion }: MastheadProps) {
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7">
         <div className="flex flex-col items-center text-center">
           <div className="mb-1 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-muted">
-            <span>Vol. I · No. 12</span>
-            <span aria-hidden="true">·</span>
             <span>{editionRegion}</span>
           </div>
 

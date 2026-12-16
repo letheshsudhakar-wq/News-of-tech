@@ -25,7 +25,7 @@ export function TrendingStories({
               onClick={() => onSelectStory(item.storyId)}
               className="group flex w-full items-start gap-3.5 text-left cursor-pointer"
             >
-              <span className="font-serif text-xl font-bold tabular-nums text-ink-muted/70 group-hover:text-accent">
+              <span className="font-serif text-xl font-bold tabular-nums text-ink-muted group-hover:text-accent">
                 {String(item.rank).padStart(2, "0")}
               </span>
               <div className="min-w-0 flex-1">

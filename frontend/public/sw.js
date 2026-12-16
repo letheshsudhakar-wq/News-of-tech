@@ -1,5 +1,7 @@
-const version = "not-public-v3.1";
-const article = /^\/article\/[a-z0-9-]+$/;
+const sample =
+  new URL(self.location.href).searchParams.get("edition") === "sample";
+const version = "not-public-v4-" + (sample ? "sample" : "public");
+const article = /^\/article\/[a-zA-Z0-9_-]+$/;
 const asset = /^\/(?:_next\/static\/|images\/)/;
 self.addEventListener("install", (event) =>
   event.waitUntil(
@@ -22,6 +24,27 @@ self.addEventListener("activate", (event) =>
 );
 // Explicitly warm only anonymous documents and immutable assets, including first visits.
 self.addEventListener("message", (event) => {
+  if (
+    !sample &&
+    event.data?.type === "published" &&
+    article.test(event.data.path)
+  ) {
+    const { path, story } = event.data;
+    event.waitUntil(
+      caches.open(version).then(async (cache) => {
+        const key = "/offline-story" + path;
+        await cache.put(
+          key,
+          Response.json({ ...story, cached: new Date().toISOString() }),
+        );
+        const keys = (await cache.keys()).filter((r) =>
+          new URL(r.url).pathname.startsWith("/offline-story/"),
+        );
+        for (const old of keys.slice(0, -30)) await cache.delete(old);
+      }),
+    );
+    return;
+  }
   if (event.data?.type !== "warm") return;
   event.waitUntil(
     (async () => {
@@ -31,8 +54,9 @@ self.addEventListener("message", (event) => {
           const url = new URL(path, self.location.origin);
           if (url.origin !== self.location.origin || url.search) return;
           const doc = article.test(url.pathname);
+          if (doc && !sample) return;
           if (!doc && !asset.test(url.pathname)) return;
-          if (await cache.match(url)) return;
+          if (!doc && (await cache.match(url))) return;
           const res = await fetch(url, { credentials: "omit" });
           if (
             !res.ok ||
@@ -60,7 +84,7 @@ self.addEventListener("fetch", (event) => {
     return;
   if (r.mode === "navigate") {
     const network = fetch(r);
-    if (article.test(u.pathname) && !u.search)
+    if (sample && article.test(u.pathname) && !u.search)
       event.waitUntil(
         network
           .then(async (res) => {
@@ -82,7 +106,7 @@ self.addEventListener("fetch", (event) => {
       network.catch(async () => {
         const cache = await caches.open(version);
         const copy =
-          article.test(u.pathname) && (await cache.match(u.pathname));
+          sample && article.test(u.pathname) && (await cache.match(u.pathname));
         if (!copy) return cache.match("/offline.html");
         const html = await copy.text();
         const headers = new Headers(copy.headers);

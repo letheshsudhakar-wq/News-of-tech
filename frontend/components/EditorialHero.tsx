@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/Poster";
 import { Clock } from "lucide-react";
 import { Story } from "@/lib/types";
 import { SaveButton } from "./SaveButton";
@@ -78,7 +78,7 @@ export function EditorialHero({
                 >
                   <Image
                     src={featured.posterImageUrl}
-                    alt={featured.headline}
+                    alt={featured.mediaAlt ?? featured.headline}
                     width={800}
                     height={500}
                     priority
@@ -86,7 +86,7 @@ export function EditorialHero({
                   />
                 </button>
                 <p className="mt-1.5 text-[11px] text-ink-muted">
-                  {featured.mediaAttribution}
+                  {featured.mediaAttribution} · {featured.publishedAt}
                 </p>
               </div>
             </div>
@@ -154,7 +154,7 @@ export function EditorialHero({
                   >
                     <Image
                       src={pick.posterImageUrl}
-                      alt={pick.headline}
+                      alt={pick.mediaAlt ?? pick.headline}
                       width={96}
                       height={72}
                       className="h-16 w-20 object-cover"

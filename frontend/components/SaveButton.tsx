@@ -22,7 +22,7 @@ export function SaveButton({
         e.stopPropagation();
         onToggle();
       }}
-      aria-label={isSaved ? `Remove ${label} from saved` : "Save " + label}
+      aria-label={isSaved ? `Saved · Remove ${label}` : "Save " + label}
       aria-pressed={isSaved}
       className={`inline-flex items-center gap-1.5 rounded-sm border transition-colors cursor-pointer ${
         compact ? "px-2 py-1 text-xs" : "px-2.5 py-1.5 text-xs font-medium"

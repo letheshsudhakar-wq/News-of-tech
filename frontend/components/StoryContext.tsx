@@ -27,7 +27,7 @@ export function StoryTimeline({ events }: { events: TimelineEvent[] }) {
       </div>
       <ol className="border-l border-divider pl-5">
         {ordered.map((t) => (
-          <li key={t.href + t.date}>
+          <li key={t.href + t.date + t.headline}>
             <details key={String(expanded)} open={expanded}>
               <summary>
                 <span className="text-accent text-xs block">
