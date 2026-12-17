@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg-paper: #f5f1e8;
-  --bg-paper-secondary: #e5ded0;
+  --bg-paper: #f3eee2;
+  --bg-paper-secondary: #e7dfd0;
   --ink-primary: #171717;
-  --ink-secondary: #66645f;
-  --accent-blue: #315fd5;
-  --divider: #c9c3b7;
+  --ink-secondary: #5e5b54;
+  --accent-blue: #2855a0;
+  --divider: #c7bfb0;
 }
 
 @theme inline {
@@ -28,17 +28,29 @@ html {
 }
 
 body {
+  position: relative;
   background-color: var(--bg-paper);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  background-image: radial-gradient(
-    rgba(23, 23, 23, 0.03) 0.5px,
-    transparent 0.5px
-  );
-  background-size: 16px 16px;
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 252, 245, 0.45) 0%, rgba(196, 181, 152, 0.16) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.095'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 220px 220px;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
 /* Editorial scrollbar hiding for horizontal nav on mobile */

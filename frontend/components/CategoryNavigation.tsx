@@ -34,7 +34,7 @@ export function CategoryNavigation({
   return (
     <nav
       aria-label="Primary news categories"
-      className="relative border-b border-divider bg-paper"
+      className="relative border-b border-divider bg-transparent"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
         <ul className="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2">

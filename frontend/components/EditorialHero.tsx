@@ -58,7 +58,7 @@ export function EditorialHero({
                     onClick={() => onSelectStory(featured)}
                     className="text-left cursor-pointer"
                   >
-                    <h2 className="font-serif text-3xl font-bold leading-[1.08] tracking-tight text-ink transition-colors group-hover:text-accent sm:text-[38px]">
+                    <h2 className="font-serif text-3xl font-bold leading-[1.08] tracking-tight text-ink transition-colors hover:text-accent sm:text-[38px]">
                       {featured.headline}
                     </h2>
                   </button>

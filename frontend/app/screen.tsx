@@ -115,7 +115,7 @@ export default function HomePage() {
   const inDepthStories = STORIES.filter((s) => s.isInDepth).slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-transparent text-ink">
       {/* Section A: Utility Header */}
       <UtilityBar
         editionDate={date}
