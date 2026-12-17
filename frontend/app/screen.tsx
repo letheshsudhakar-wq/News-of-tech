@@ -141,6 +141,12 @@ export default function HomePage() {
             setActiveCategory(id);
           }
         }}
+        onTellUsClick={() => {
+          const el = document.getElementById("ai-news-desk");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const input = document.getElementById("ai-desk-input") as HTMLInputElement | null;
+          if (input) setTimeout(() => input.focus(), 250);
+        }}
       />
 
       {/* Section D: Breaking News Ticker */}
@@ -169,17 +175,17 @@ export default function HomePage() {
           onSelectStory={(story) => router.push("/article/" + story.slug)}
         />
 
-        {/* Section G: Living Visuals */}
-        <VisualBriefs
-          stories={livingVisuals}
-          savedIds={savedIds}
-          onToggleSave={toggleSave}
-          onSelectStory={(story) => router.push("/article/" + story.slug)}
-        />
-
-        {/* Section H & I: In-Depth Stories + Trending Technology */}
-        <section className="grid grid-cols-1 gap-8 border-b border-divider py-8 lg:grid-cols-12 lg:gap-0">
-          <div className="lg:col-span-8 lg:border-r lg:border-divider lg:pr-8">
+        {/* Section G, H & I: Visual Brief + In-Depth Stories + Trending Now (Figure 1 3-column showcase) */}
+        <section className="grid grid-cols-1 gap-7 border-b border-divider py-7 lg:grid-cols-12 lg:gap-0">
+          <div className="lg:col-span-4 lg:pr-6">
+            <VisualBriefs
+              stories={livingVisuals}
+              savedIds={savedIds}
+              onToggleSave={toggleSave}
+              onSelectStory={(story) => router.push("/article/" + story.slug)}
+            />
+          </div>
+          <div className="lg:col-span-4 lg:border-x lg:border-divider lg:px-6">
             <InDepthStories
               stories={inDepthStories}
               onSelectStory={(story, mode = "deep") =>
@@ -193,7 +199,7 @@ export default function HomePage() {
               }
             />
           </div>
-          <div className="lg:col-span-4 lg:pl-8">
+          <div className="lg:col-span-4 lg:pl-6">
             <TrendingStories
               items={TRENDING_STORIES}
               onSelectStory={openStoryById}

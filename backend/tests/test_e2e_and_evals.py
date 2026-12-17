@@ -209,7 +209,7 @@ def test_end_to_end_ingestion_to_verification_to_prompt_feed() -> None:
     visual = run_visual_agent(draft)
 
     assert decision.passed is True
-    assert visual.poster_url == "/images/visual-space.svg"
+    assert visual.poster_url == "/images/topic-space.jpg"
 
     now = datetime.now(timezone.utc)
     published_detail = StoryDetail(

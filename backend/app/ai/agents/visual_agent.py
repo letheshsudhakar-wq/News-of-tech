@@ -18,19 +18,21 @@ class PreparedVisualAsset(BaseModel):
 
 
 _TOPIC_POSTER_MAP: dict[str, str] = {
-    "AI": "/images/hero-ai.svg",
-    "Startups": "/images/indepth-india.svg",
-    "EV & Energy": "/images/topic-ev.svg",
-    "Space": "/images/visual-space.svg",
-    "Gadgets": "/images/topic-gadgets.svg",
-    "Cybersecurity": "/images/indepth-cyber.svg",
+    "AI": "/images/hero-ai-v2.jpg",
+    "Startups": "/images/topic-startups.jpg",
+    "EV & Energy": "/images/topic-ev-v2.jpg",
+    "Space": "/images/topic-space.jpg",
+    "Gadgets": "/images/topic-gadgets-v2.jpg",
+    "Cybersecurity": "/images/topic-cyber.jpg",
 }
 
 
 def run_visual_agent(draft: StoryDraft) -> PreparedVisualAsset:
     """Select an approved poster-first visual asset and attach explicit provenance metadata."""
-    poster_url = _TOPIC_POSTER_MAP.get(draft.primary_topic, "/images/visual-chips.svg")
-    if "robot" in draft.headline.lower() or "robotics" in " ".join(draft.topic_tags).lower():
+    poster_url = _TOPIC_POSTER_MAP.get(draft.primary_topic, "/images/visual-chip-v2.jpg")
+    if draft.section == "visual_brief":
+        poster_url = "/images/visual-chip-v2.jpg"
+    elif "robot" in draft.headline.lower() or "robotics" in " ".join(draft.topic_tags).lower():
         poster_url = "/images/visual-robotics.svg"
 
     return PreparedVisualAsset(

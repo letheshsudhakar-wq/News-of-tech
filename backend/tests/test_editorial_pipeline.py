@@ -218,7 +218,7 @@ def test_visual_agent_labels_generated_graphics_explicitly() -> None:
     asset = run_visual_agent(_verified_draft())
     assert asset.is_generated is True
     assert asset.license_status == "ai_generated_labeled"
-    assert asset.poster_url == "/images/hero-ai.svg"
+    assert asset.poster_url == "/images/hero-ai-v2.jpg"
     assert "Labeled" in asset.provenance
 
 

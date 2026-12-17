@@ -102,72 +102,80 @@ export function AINewsDesk({ suggestions, stories }: AINewsDeskProps) {
 
   return (
     <section
+      id="ai-news-desk"
       aria-label="AI News Desk"
-      className="my-8 border border-divider bg-paper-secondary/50 p-5 sm:p-7"
+      className="my-7 rounded-sm border border-divider bg-paper-secondary/55 p-5 sm:p-6"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-4">
-          <div className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>AI News Desk {demo && "· Sample filter"}</span>
+        <div className="flex items-start gap-3.5 lg:col-span-4">
+          <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center text-ink">
+            <svg
+              viewBox="0 0 36 36"
+              className="h-10 w-10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.25"
+              aria-hidden="true"
+            >
+              <ellipse cx="18" cy="18" rx="14" ry="5.5" transform="rotate(30 18 18)" />
+              <ellipse cx="18" cy="18" rx="14" ry="5.5" transform="rotate(-30 18 18)" />
+              <ellipse cx="18" cy="18" rx="14" ry="5.5" transform="rotate(90 18 18)" />
+              <circle cx="18" cy="18" r="2.2" fill="currentColor" />
+            </svg>
           </div>
-          <h2 className="font-serif text-2xl font-bold text-ink sm:text-3xl">
-            Your News. Your Rules.
-          </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-            {demo
-              ? "Live generation is unavailable in demo mode. Try a keyword filter on sample stories."
-              : "Describe the coverage you want. Your prompt is sent for topic selection and kept in recent prompts on this device."}
-          </p>
+          <div>
+            <h2 className="font-serif text-2xl font-bold leading-tight text-ink">
+              Your AI News Desk
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-[13px]">
+              {demo
+                ? "Sample mode active. Try a keyword filter to curate this demo edition."
+                : "Describe what you want to follow, and we'll create a personalized tech newspaper for you."}
+            </p>
+          </div>
         </div>
 
         <div className="lg:col-span-8">
           <form
             onSubmit={handleGenerate}
-            className="flex flex-col gap-3 sm:flex-row"
+            className="flex items-center gap-2 rounded-full border border-divider bg-paper py-1.5 pl-4 pr-1.5 shadow-2xs focus-within:border-ink"
           >
+            <Sparkles
+              className="h-4 w-4 shrink-0 text-ink-muted"
+              aria-hidden="true"
+            />
             <label htmlFor="ai-desk-input" className="sr-only">
               Describe your personalized news feed
             </label>
-            <div className="relative flex flex-1 items-center">
-              <input
-                maxLength={500}
-                id="ai-desk-input"
-                type="text"
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder='e.g., "Latest AI breakthroughs, Indian startups and EVs"'
-                className="w-full border border-divider bg-paper px-4 py-2.5 pr-9 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
-              />
-              {prompt && (
-                <button
-                  type="button"
-                  onClick={() => setPrompt("")}
-                  aria-label="Clear prompt"
-                  className="absolute right-2.5 text-ink-muted hover:text-ink cursor-pointer"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-            </div>
+            <input
+              maxLength={500}
+              id="ai-desk-input"
+              type="text"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder='e.g., "Latest AI breakthroughs, Indian startups and EV tech"'
+              className="min-w-0 flex-1 bg-transparent py-1 text-sm italic text-ink placeholder:text-ink-muted/75 focus:outline-none"
+            />
+            {prompt && (
+              <button
+                type="button"
+                onClick={() => setPrompt("")}
+                aria-label="Clear prompt"
+                className="p-1 text-ink-muted hover:text-ink cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="submit"
               disabled={!prompt.trim() || isLoading}
-              className="inline-flex items-center justify-center gap-2 bg-ink px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-paper transition-colors hover:bg-accent disabled:opacity-45 cursor-pointer"
+              aria-label="Generate My Feed"
+              className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-paper transition-colors hover:bg-accent disabled:opacity-45 cursor-pointer"
             >
               {isLoading ? (
-                <>
-                  <Loader2
-                    className="h-3.5 w-3.5 animate-spin"
-                    aria-hidden="true"
-                  />
-                  <span>Curating...</span>
-                </>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <>
-                  <span>Generate My Feed</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
           </form>
@@ -182,7 +190,7 @@ export function AINewsDesk({ suggestions, stories }: AINewsDeskProps) {
                   setPrompt(item.prompt);
                   runPrompt(item.prompt);
                 }}
-                className="border border-divider bg-paper px-2.5 py-1 text-xs text-ink-muted transition-colors hover:border-ink hover:text-ink cursor-pointer"
+                className="rounded-full border border-divider bg-paper px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-paper-secondary cursor-pointer"
               >
                 {item.label}
               </button>

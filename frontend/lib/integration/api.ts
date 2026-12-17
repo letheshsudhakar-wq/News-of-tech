@@ -34,7 +34,19 @@ export class ApiError extends Error {
 export const message = (e: unknown) =>
   e instanceof ApiError ? e.message : "News service unavailable. Please retry.";
 export function safeUrl(value?: string | null, origin = base) {
-  if (typeof value !== "string" || !value || value.includes("\\")) return;
+  if (
+    typeof value !== "string" ||
+    !value ||
+    value.includes("\\") ||
+    value.includes("..")
+  )
+    return;
+  if (
+    (value.startsWith("/images/") || value.startsWith("/press-")) &&
+    !value.startsWith("//")
+  ) {
+    return value;
+  }
   try {
     const url =
       value.startsWith("/") && !value.startsWith("//")
@@ -403,16 +415,27 @@ export async function edition(): Promise<Edition> {
       })),
     EXPLORE_TOPICS: d.topics
       .filter((t) => validSlug(t.slug))
-      .map((t) => ({
-        id: t.slug,
-        slug: t.slug,
-        title: t.name,
-        subtitle: t.subtitle,
-        description: t.subtitle,
-        categoryId: category(t.name) as CategoryId,
-        imageUrl:
-          stories.find((s) => s.categoryLabel === t.name)?.posterImageUrl ??
-          "/press-512.png",
-      })),
+      .map((t) => {
+        const topicImages: Record<string, string> = {
+          ai: "/images/topic-ai.jpg",
+          startups: "/images/topic-startups.jpg",
+          "ev-energy": "/images/topic-ev-v2.jpg",
+          space: "/images/topic-space.jpg",
+          gadgets: "/images/topic-gadgets-v2.jpg",
+          cybersecurity: "/images/topic-cyber.jpg",
+        };
+        return {
+          id: t.slug,
+          slug: t.slug,
+          title: t.name,
+          subtitle: t.subtitle,
+          description: t.subtitle,
+          categoryId: category(t.name) as CategoryId,
+          imageUrl:
+            topicImages[t.slug] ??
+            stories.find((s) => s.categoryLabel === t.name)?.posterImageUrl ??
+            "/images/hero-ai.svg",
+        };
+      }),
   };
 }

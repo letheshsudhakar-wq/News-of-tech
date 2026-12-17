@@ -212,11 +212,19 @@ def fetch_edition(
         s for s in stories if s.section == "in_depth" and (lead_story is None or s.id != lead_story.id)
     ][:4]
 
-    # Include any general published stories in editors_picks if sections are sparse
+    # Include any general published stories in editors_picks, visual_briefs, or in_depth if sparse
     used_ids = {s.id for s in ([lead_story] if lead_story else []) + editors_picks + visual_briefs + in_depth}
     for s in stories:
-        if s.id not in used_ids and len(editors_picks) < 4:
-            editors_picks.append(s)
+        if s.id in used_ids:
+            continue
+        if len(editors_picks) < 3:
+            editors_picks.append(s.model_copy(update={"section": "editors_pick"}))
+            used_ids.add(s.id)
+        elif len(visual_briefs) < 2:
+            visual_briefs.append(s.model_copy(update={"section": "visual_brief"}))
+            used_ids.add(s.id)
+        elif len(in_depth) < 2:
+            in_depth.append(s.model_copy(update={"section": "in_depth"}))
             used_ids.add(s.id)
 
     trending = [
