@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { demo } from "@/lib/integration/api";
 import { Bookmark, Globe, Search, User } from "lucide-react";
 import { EditionRegion } from "@/lib/types";
 
@@ -37,21 +39,28 @@ export function UtilityBar({
           <span className="hidden text-divider sm:inline" aria-hidden="true">
             |
           </span>
-          <label className="flex items-center gap-1.5">
-            <Globe className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span className="sr-only">Select edition</span>
-            <select
-              value={editionRegion}
-              onChange={(e) => onEditionChange(e.target.value as EditionRegion)}
-              className="bg-transparent font-medium text-ink-muted hover:text-ink focus:outline-none cursor-pointer"
-            >
-              {EDITIONS.map((ed) => (
-                <option key={ed} value={ed} className="bg-paper text-ink">
-                  {ed}
-                </option>
-              ))}
-            </select>
-          </label>
+          {demo && (
+            <label className="flex items-center gap-1.5">
+              <Globe
+                className="h-3.5 w-3.5 text-ink-muted"
+                aria-hidden="true"
+              />
+              <span className="sr-only">Select edition</span>
+              <select
+                value={editionRegion}
+                onChange={(e) =>
+                  onEditionChange(e.target.value as EditionRegion)
+                }
+                className="bg-transparent font-medium text-ink-muted hover:text-ink focus:outline-none cursor-pointer"
+              >
+                {EDITIONS.map((ed) => (
+                  <option key={ed} value={ed} className="bg-paper text-ink">
+                    {ed}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -68,7 +77,7 @@ export function UtilityBar({
           <button
             type="button"
             onClick={onOpenSaved}
-            aria-label={`Saved articles (${savedCount})`}
+            aria-label={`Saved ${savedCount} articles`}
             className="inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-ink-muted transition-colors hover:bg-paper-secondary hover:text-ink cursor-pointer"
           >
             <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
@@ -78,14 +87,13 @@ export function UtilityBar({
             </span>
           </button>
 
-          <button
-            type="button"
-            title="Reader profile (Phase 2)"
-            aria-label="Reader profile (coming in Phase 2)"
+          <Link
+            href="/account"
+            aria-label="Reader account"
             className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-divider bg-paper-secondary/60 text-ink-muted transition-colors hover:border-ink hover:text-ink cursor-pointer"
           >
             <User className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          </Link>
         </div>
       </div>
     </div>

@@ -1,165 +1,184 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Search, X, History } from "lucide-react";
-import { Story } from "@/lib/types";
-import { searchStoriesForUI } from "@/lib/api";
-import { SEARCH_HISTORY_KEY, useLocalHistory } from "@/lib/storage";
-
-interface SearchModalProps {
-  isOpen: boolean;
-  stories: Story[];
-  onClose: () => void;
-  onSelectStory?: (story: Story) => void;
-}
-
+import type { Story } from "@/lib/types";
+import { demo, message, search } from "@/lib/integration/api";
+import { useLocalHistory, SEARCH_HISTORY_KEY } from "@/lib/storage";
+import { useEdition } from "./EditionProvider";
 export function SearchModal({
   isOpen,
   stories,
   onClose,
-}: SearchModalProps) {
-  const [query, setQuery] = useState("");
-  const [remoteSearch, setRemoteSearch] = useState<{
-    query: string;
+}: {
+  isOpen: boolean;
+  stories: Story[];
+  onClose: () => void;
+  onSelectStory?: (s: Story) => void;
+}) {
+  const { EXPLORE_TOPICS } = useEdition();
+  const modal = useRef<HTMLDialogElement>(null);
+  const [query, set] = useState(""),
+    [topic, filter] = useState(""),
+    [offset, page] = useState(0),
+    [retry, again] = useState(0);
+  const { history, addHistory, clearHistory } =
+    useLocalHistory(SEARCH_HISTORY_KEY);
+  const [result, show] = useState<{
+    key: string;
     items: Story[];
-  } | null>(null);
-  const { history, addHistory, clearHistory } = useLocalHistory(
-    SEARCH_HISTORY_KEY,
-    5
-  );
-
+    total: number;
+    error?: string;
+  }>();
+  const q = query.trim(),
+    key = JSON.stringify([q, topic, offset, retry]);
   useEffect(() => {
-    const trimmed = query.trim();
-    if (!isOpen || !trimmed) {
-      return;
-    }
-    let active = true;
-    const timer = setTimeout(() => {
-      searchStoriesForUI(trimmed, stories).then((matched) => {
-        if (active) setRemoteSearch({ query: trimmed, items: matched });
-      });
-    }, 200);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [isOpen, query, stories]);
-
+    const el = modal.current;
+    if (isOpen) el?.showModal();
+    return () => el?.close();
+  }, [isOpen]);
   useEffect(() => {
     if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const c = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const local = stories.filter(
+          (s) =>
+            (!topic || s.category === topic) &&
+            [s.headline, s.summary, s.sourceName, s.categoryLabel, ...s.tags]
+              .join(" ")
+              .toLowerCase()
+              .includes(q.toLowerCase()),
+        );
+        const data = demo
+          ? { items: local.slice(offset, offset + 10), total: local.length }
+          : await search(q, topic, offset, c.signal);
+        if (!c.signal.aborted) show({ key, ...data });
+      } catch (e) {
+        if (!c.signal.aborted)
+          show({ key, items: [], total: 0, error: message(e) });
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      c.abort();
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
-
+  }, [q, key, offset, topic, isOpen, stories]);
   if (!isOpen) return null;
-
-  const q = query.trim().toLowerCase();
-  const results = q
-    ? (remoteSearch && remoteSearch.query === query.trim()
-        ? remoteSearch.items
-        : null) ??
-      stories.filter(
-        (s) =>
-          s.headline.toLowerCase().includes(q) ||
-          s.summary.toLowerCase().includes(q) ||
-          s.categoryLabel.toLowerCase().includes(q) ||
-          s.sourceName.toLowerCase().includes(q) ||
-          s.tags.some((t) => t.toLowerCase().includes(q))
-      )
-    : stories.slice(0, 4);
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={modal}
+      onCancel={onClose}
       aria-label="Search stories"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/60 p-4 pt-16 backdrop-blur-[2px]"
-      onClick={onClose}
+      className="desk bg-paper m-auto p-5 w-[94vw] max-w-xl max-h-[85dvh] overflow-auto backdrop:bg-ink/60"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onClose();
+          return;
+        }
+        if (
+          !["ArrowDown", "ArrowUp"].includes(e.key) ||
+          e.target instanceof HTMLSelectElement
+        )
+          return;
+        const links = Array.from(e.currentTarget.querySelectorAll("a"));
+        if (!links.length) return;
+        e.preventDefault();
+        const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+        links[
+          (i < 0
+            ? e.key === "ArrowDown"
+              ? 0
+              : links.length - 1
+            : i + (e.key === "ArrowDown" ? 1 : -1) + links.length) %
+            links.length
+        ].focus();
+      }}
     >
-      <div
-        className="w-full max-w-xl border border-ink bg-paper p-5 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-2 border-b border-divider pb-3">
-          <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          <input
-            type="text"
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search headlines, topics, or tags (mock data)..."
-            className="flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close search"
-            className="rounded-sm p-1 text-ink-muted hover:bg-paper-secondary hover:text-ink cursor-pointer"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {history.length > 0 && !q && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-divider pb-3 text-[11px] text-ink-muted">
-            <span className="inline-flex items-center gap-1 font-medium">
-              <History className="h-3 w-3" aria-hidden="true" />
-              Recent:
-            </span>
-            {history.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setQuery(item)}
-                className="underline decoration-divider hover:text-ink cursor-pointer"
-              >
-                {item}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={clearHistory}
-              className="ml-auto hover:text-ink cursor-pointer"
-            >
-              Clear
-            </button>
-          </div>
-        )}
-
-        <div className="mt-4 max-h-80 divide-y divide-divider overflow-y-auto">
-          {results.length === 0 ? (
-            <p className="py-6 text-center text-sm text-ink-muted">
-              No demo stories match &ldquo;{query}&rdquo;.
-            </p>
-          ) : (
-            results.map((story) => (
-              <Link
-                key={story.id}
-                href={`/article/${story.slug}`}
-                onClick={() => {
-                  if (q) addHistory(query.trim());
-                  onClose();
-                }}
-                className="block w-full px-2 py-3 text-left transition-colors hover:bg-paper-secondary/50"
-              >
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
-                  {story.categoryLabel}
-                </span>
-                <h3 className="mt-0.5 font-serif text-base font-bold text-ink">
-                  {story.headline}
-                </h3>
-                <p className="mt-1 text-xs text-ink-muted">
-                  {story.readingTime} · {story.sourceName}
-                </p>
-              </Link>
-            ))
-          )}
-        </div>
+      <div className="flex gap-2">
+        <input
+          autoFocus
+          type="search"
+          aria-label="Search headlines, companies or topics"
+          placeholder="Search headlines, companies or topics"
+          className="min-w-0 flex-1"
+          maxLength={200}
+          value={query}
+          onChange={(e) => {
+            set(e.target.value);
+            page(0);
+          }}
+        />
+        <button onClick={onClose}>Close</button>
       </div>
-    </div>
+      <select
+        className="my-3"
+        aria-label="Filter by topic"
+        value={topic}
+        onChange={(e) => {
+          filter(e.target.value);
+          page(0);
+        }}
+      >
+        <option value="">All topics</option>
+        {EXPLORE_TOPICS.map((t) => (
+          <option key={t.slug} value={demo ? t.categoryId : t.title}>
+            {t.title}
+          </option>
+        ))}
+      </select>
+      {!q && !!history.length && (
+        <div>
+          Recent searches{" "}
+          {history.map((h) => (
+            <button
+              key={h}
+              onClick={() => {
+                set(h);
+                page(0);
+              }}
+            >
+              {h}
+            </button>
+          ))}
+          <button onClick={clearHistory}>Clear</button>
+        </div>
+      )}
+      {result?.key !== key ? (
+        <p role="status">Searching…</p>
+      ) : result.error ? (
+        <p role="alert">
+          {result.error} <button onClick={() => again(retry + 1)}>Retry</button>
+        </p>
+      ) : (
+        <>
+          <p role="status">
+            {result.total ? result.total + " matches" : "No matching stories."}
+          </p>
+          {result.items.map((s) => (
+            <Link
+              href={"/article/" + s.slug}
+              key={s.id}
+              className="block py-3 border-t border-divider"
+              onClick={() => {
+                if (q) addHistory(q);
+                onClose();
+              }}
+            >
+              <strong className="font-serif">{s.headline}</strong>
+              <p className="text-xs text-ink">
+                {s.summary} · {s.sourceName} · {s.publishedAt}
+              </p>
+            </Link>
+          ))}
+          {offset > 0 && (
+            <button onClick={() => page(offset - 10)}>Previous</button>
+          )}
+          {offset + 10 < result.total && (
+            <button onClick={() => page(offset + 10)}>Next</button>
+          )}
+        </>
+      )}
+    </dialog>
   );
 }

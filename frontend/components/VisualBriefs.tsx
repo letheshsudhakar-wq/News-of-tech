@@ -18,10 +18,17 @@ export function VisualBriefs({
   onSelectStory,
 }: VisualBriefsProps) {
   return (
-    <section aria-label="Living Visuals" className="border-b border-divider py-8">
+    <section
+      aria-label="Living Visuals"
+      className="border-b border-divider py-8"
+    >
       <SectionHeading
         title="Living Visuals"
-        subtitle="Cinematic Briefs · Static fallback in Phase 1"
+        subtitle={
+          stories.length
+            ? "Hover or tap play on motion stories"
+            : "No visual stories in this edition"
+        }
       />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

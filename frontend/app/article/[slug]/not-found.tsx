@@ -10,8 +10,7 @@ export default function ArticleNotFound() {
         This article could not be located.
       </h1>
       <p className="mt-2 max-w-md text-sm text-ink-muted">
-        The story may have been moved or is not part of the current Phase 2
-        demonstration edition.
+        This story may have moved or is no longer available.
       </p>
       <Link
         href="/"

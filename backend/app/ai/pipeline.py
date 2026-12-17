@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import re
+import time
 import psycopg
 
 from app.ai.agents.research_agent import SourceEvidenceItem, run_research_agent
@@ -324,6 +325,7 @@ def run_editorial_pipeline(
     *,
     max_clusters: int = 5,
     auto_publish_verified: bool = False,
+    delay_seconds: float = 0.0,
 ) -> PipelineBatchReport:
     """Process clusters without stories through the editorial pipeline safely."""
     report = PipelineBatchReport()
@@ -342,7 +344,9 @@ def run_editorial_pipeline(
         )
         cluster_ids = [str(r[0]) for r in cur.fetchall()]
 
-    for cluster_id in cluster_ids:
+    for idx, cluster_id in enumerate(cluster_ids):
+        if idx > 0 and delay_seconds > 0:
+            time.sleep(delay_seconds)
         report.clusters_attempted += 1
         try:
             res = process_cluster_through_pipeline(

@@ -1,10 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useRef, useEffect } from "react";
+import type { Result } from "./DeskResult";
+import dynamic from "next/dynamic";
+const DeskResult = dynamic(
+  () => import("./DeskResult").then((m) => m.DeskResult),
+  { loading: () => <p role="status">Opening edition…</p> },
+);
+import { interpret, demo, message } from "@/lib/integration/api";
 import { ArrowRight, Sparkles, Loader2, X, History } from "lucide-react";
 import { PromptSuggestionItem, Story } from "@/lib/types";
-import { interpretPromptForUI } from "@/lib/api";
 import { PROMPT_HISTORY_KEY, useLocalHistory } from "@/lib/storage";
 
 interface AINewsDeskProps {
@@ -13,36 +19,82 @@ interface AINewsDeskProps {
   onSelectStory?: (story: Story) => void;
 }
 
-export function AINewsDesk({
-  suggestions,
-  stories,
-  onSelectStory,
-}: AINewsDeskProps) {
+export function AINewsDesk({ suggestions, stories }: AINewsDeskProps) {
   const [prompt, setPrompt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [submittedPrompt, setSubmittedPrompt] = useState<string | null>(null);
-  const [matchedStories, setMatchedStories] = useState<Story[]>([]);
+  const [result, show] = useState<Result>();
+  const [error, fail] = useState("");
+  const current = useRef<AbortController | null>(null);
+  useEffect(() => () => current.current?.abort(), []);
+  function cancel() {
+    current.current?.abort();
+    current.current = null;
+    setIsLoading(false);
+  }
   const { history, addHistory, clearHistory } = useLocalHistory(
     PROMPT_HISTORY_KEY,
-    4
+    4,
   );
 
-  const runPrompt = async (raw: string) => {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-
-    setIsLoading(true);
-    setSubmittedPrompt(trimmed);
-    addHistory(trimmed);
-
-    try {
-      const curated = await interpretPromptForUI(trimmed, stories);
-      setMatchedStories(curated);
-    } finally {
-      setIsLoading(false);
+  async function runPrompt(raw: string) {
+    cancel();
+    const q = raw.trim();
+    fail("");
+    show(undefined);
+    setSubmittedPrompt(q);
+    if (q.length < 2 || q.length > 500) {
+      fail("Use 2 to 500 characters.");
+      return;
     }
-  };
-
+    addHistory(q);
+    const c = new AbortController();
+    current.current = c;
+    setIsLoading(true);
+    try {
+      if (demo) {
+        const [include, exclude = ""] = q
+          .toLowerCase()
+          .split(/without|exclude|\bno\s+/);
+        const matches = stories.filter((s) => {
+          const text = [s.headline, s.categoryLabel, s.summary, ...s.tags]
+            .join(" ")
+            .toLowerCase();
+          if (
+            exclude.trim() &&
+            exclude
+              .trim()
+              .split(/\W+/)
+              .some((w) => w.length > 2 && text.includes(w))
+          )
+            return false;
+          return (
+            /briefing|global tech/.test(include) ||
+            include
+              .split(/\W+/)
+              .some(
+                (w) =>
+                  (w === "ai" || w.length >= 4) &&
+                  text.includes(w.replace("indian", "india")),
+              )
+          );
+        });
+        show({
+          items: matches,
+          llm: false,
+          received: new Date().toLocaleString(),
+        });
+      } else {
+        const data = await interpret(q, c.signal);
+        if (!c.signal.aborted)
+          show({ ...data, received: new Date().toLocaleString() });
+      }
+    } catch (e) {
+      if (!c.signal.aborted) fail(message(e));
+    } finally {
+      if (current.current === c) setIsLoading(false);
+    }
+  }
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
     runPrompt(prompt);
@@ -57,14 +109,15 @@ export function AINewsDesk({
         <div className="lg:col-span-4">
           <div className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>AI News Desk · Demo</span>
+            <span>AI News Desk {demo && "· Sample filter"}</span>
           </div>
           <h2 className="font-serif text-2xl font-bold text-ink sm:text-3xl">
             Your News. Your Rules.
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-            Describe what you want to follow, and we&apos;ll curate a
-            personalized technology edition around your interests.
+            {demo
+              ? "Live generation is unavailable in demo mode. Try a keyword filter on sample stories."
+              : "Describe the coverage you want. Your prompt is sent for topic selection and kept in recent prompts on this device."}
           </p>
         </div>
 
@@ -78,6 +131,7 @@ export function AINewsDesk({
             </label>
             <div className="relative flex flex-1 items-center">
               <input
+                maxLength={500}
                 id="ai-desk-input"
                 type="text"
                 value={prompt}
@@ -167,55 +221,33 @@ export function AINewsDesk({
         </div>
       </div>
 
-      {/* Mock Personalized Result Preview */}
-      {submittedPrompt && !isLoading && (
-        <div className="mt-6 border-t border-divider pt-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              Demo Personalized Preview for:{" "}
-              <span className="text-ink">&ldquo;{submittedPrompt}&rdquo;</span>
-            </p>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/my-feed"
-                className="text-xs font-semibold text-accent hover:underline"
-              >
-                Open Full My Feed →
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmittedPrompt(null);
-                  setMatchedStories([]);
-                }}
-                className="text-xs text-ink-muted hover:text-ink cursor-pointer"
-              >
-                Clear
+      <div className="desk mt-3 flex flex-wrap gap-2">
+        {isLoading ? (
+          <>
+            <p role="status">Requesting edition…</p>
+            <button onClick={cancel}>Cancel</button>
+          </>
+        ) : (
+          submittedPrompt && (
+            <>
+              <button onClick={() => runPrompt(submittedPrompt)}>
+                {error ? "Retry" : "Regenerate"}
               </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {matchedStories.map((story) => (
-              <Link
-                key={story.id}
-                href={`/article/${story.slug}`}
-                onClick={() => onSelectStory?.(story)}
-                className="border border-divider bg-paper p-3.5 text-left transition-colors hover:border-ink"
+              <button
+                onClick={() => {
+                  setPrompt(submittedPrompt);
+                  document.getElementById("ai-desk-input")?.focus();
+                }}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
-                  {story.categoryLabel}
-                </span>
-                <h3 className="mt-1 font-serif text-base font-bold leading-snug text-ink">
-                  {story.headline}
-                </h3>
-                <p className="mt-1.5 text-xs text-ink-muted">
-                  {story.readingTime} · {story.sourceName}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
+                Refine prompt
+              </button>
+            </>
+          )
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {result && (
+        <DeskResult key={result.received + submittedPrompt} result={result} />
       )}
     </section>
   );

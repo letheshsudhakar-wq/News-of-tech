@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import Link from "next/link";
+import { useState, useEffect, useRef } from "react";
+import Image from "@/components/Poster";
 import { X, BookOpen, Zap } from "lucide-react";
 import { Story } from "@/lib/types";
 import { SaveButton } from "./SaveButton";
@@ -23,14 +24,20 @@ export function ArticlePreviewModal({
 }: ArticlePreviewModalProps) {
   const [mode, setMode] = useState<"quick" | "deep">(initialMode);
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (story) dialog.current?.showModal();
+  }, [story]);
   if (!story) return null;
 
   return (
-    <div
+    <dialog
+      ref={dialog}
+      onCancel={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="article-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-[2px]"
+      className="w-full max-w-none h-full max-h-none fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
@@ -114,7 +121,10 @@ export function ArticlePreviewModal({
             story.deepRead.map((para, i) => <p key={i}>{para}</p>)
           )}
         </div>
+        <Link className="underline" href={"/article/" + story.slug}>
+          Open full article
+        </Link>
       </div>
-    </div>
+    </dialog>
   );
 }

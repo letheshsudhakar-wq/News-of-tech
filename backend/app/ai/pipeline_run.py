@@ -12,6 +12,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run News of Tech AI editorial pipeline.")
     parser.add_argument("--max-clusters", type=int, default=5)
     parser.add_argument("--auto-publish-verified", action="store_true")
+    parser.add_argument("--delay-seconds", type=float, default=2.5)
     args = parser.parse_args()
 
     settings = get_settings()
@@ -27,6 +28,7 @@ def main() -> None:
             adapter,
             max_clusters=args.max_clusters,
             auto_publish_verified=args.auto_publish_verified,
+            delay_seconds=args.delay_seconds,
         )
 
     print(

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/Poster";
 import { BookOpen, Zap } from "lucide-react";
 import { Story } from "@/lib/types";
 import { SectionHeading } from "./SectionHeading";

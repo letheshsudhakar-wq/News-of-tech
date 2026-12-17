@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { EXPLORE_TOPICS, STORIES } from "@/lib/mock-news";
+import { useEdition } from "./EditionProvider";
 import { useSavedStories, useUserPreferences } from "@/lib/storage";
 import { SaveButton } from "@/components/SaveButton";
 import { LivingVisualCard } from "@/components/LivingVisualCard";
@@ -12,16 +12,18 @@ interface TopicDetailClientProps {
 }
 
 export function TopicDetailClient({ slug }: TopicDetailClientProps) {
+  const { STORIES, EXPLORE_TOPICS } = useEdition();
   const { savedIds, toggleSave } = useSavedStories();
   const { preferences, toggleFollowTopic } = useUserPreferences();
 
-  const topic =
-    EXPLORE_TOPICS.find((t) => t.slug === slug || t.categoryId === slug) ??
-    EXPLORE_TOPICS[0];
+  const topic = EXPLORE_TOPICS.find(
+    (t) => t.slug === slug || t.categoryId === slug,
+  );
+  if (!topic)
+    return <Link href="/topics">Topic unavailable · Browse topics</Link>;
 
   const topicStories = STORIES.filter((s) => s.category === topic.categoryId);
-  const displayStories =
-    topicStories.length > 0 ? topicStories : STORIES.slice(0, 3);
+  const displayStories = topicStories;
   const isFollowed = preferences.followedTopics.includes(topic.categoryId);
 
   return (
@@ -83,6 +85,7 @@ export function TopicDetailClient({ slug }: TopicDetailClientProps) {
             Latest in {topic.title}
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {!displayStories.length && <p>No reports available.</p>}
             {displayStories.map((story) =>
               story.isLivingVisual ? (
                 <LivingVisualCard
@@ -119,7 +122,7 @@ export function TopicDetailClient({ slug }: TopicDetailClientProps) {
                     />
                   </div>
                 </article>
-              )
+              ),
             )}
           </div>
         </section>

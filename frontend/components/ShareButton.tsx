@@ -30,16 +30,16 @@ export function ShareButton({ title, url }: ShareButtonProps) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       } catch {
-        // ignore
+        window.prompt("Copy link", shareUrl);
       }
-    }
+    } else window.prompt("Copy link", shareUrl);
   };
 
   return (
     <button
       type="button"
       onClick={handleShare}
-      aria-label={copied ? "Link copied" : "Share article"}
+      aria-label={copied ? "Copied link" : "Share " + title}
       className="inline-flex items-center gap-1.5 rounded-sm border border-divider bg-transparent px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-ink hover:text-ink cursor-pointer"
     >
       {copied ? (

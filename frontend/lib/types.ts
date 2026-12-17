@@ -7,6 +7,7 @@ export type CategoryId =
   | "cybersecurity"
   | "science-space"
   | "evs-robotics"
+  | "technology"
   | "my-feed";
 
 export interface CategoryItem {
@@ -15,12 +16,20 @@ export interface CategoryItem {
 }
 
 export interface SourceReference {
+  id?: string;
   title: string;
   publisher: string;
   url: string;
 }
 
 export interface Story {
+  alternativeVideos?: string[];
+  generationStatus?: string;
+  aiGenerated?: boolean;
+  claims?: import("./integration/contracts").Claim[];
+  corrections?: import("./integration/contracts").Correction[];
+  timeline?: import("./editorial").TimelineEvent[];
+  audioUrl?: string;
   id: string;
   slug: string;
   headline: string;
@@ -87,15 +96,15 @@ export interface PromptSuggestionItem {
 }
 
 export type EditionRegion =
-  | "Global Edition"
-  | "India Edition"
-  | "US Edition"
-  | "Europe Edition";
+  "Global Edition" | "India Edition" | "US Edition" | "Europe Edition";
 
 export type ReadingDepthPreference = "quick" | "balanced" | "deep";
 export type TimeRangePreference = "24h" | "7d" | "30d";
 
 export interface UserPreferences {
+  remember?: boolean;
+  recent?: string[];
+  positions?: Record<string, number>;
   followedTopics: string[];
   excludedTopics: string[];
   readingDepth: ReadingDepthPreference;

@@ -1,18 +1,17 @@
 "use client";
 
-import Image from "next/image";
-import { CategoryId, TopicTile } from "@/lib/types";
+import Link from "next/link";
+import Image from "@/components/Poster";
+import { TopicTile } from "@/lib/types";
 
 interface TopicCardProps {
   topic: TopicTile;
-  onSelectTopic: (categoryId: CategoryId) => void;
 }
 
-export function TopicCard({ topic, onSelectTopic }: TopicCardProps) {
+export function TopicCard({ topic }: TopicCardProps) {
   return (
-    <button
-      type="button"
-      onClick={() => onSelectTopic(topic.categoryId)}
+    <Link
+      href={"/topics/" + topic.slug}
       className="group flex flex-col overflow-hidden border border-divider bg-paper text-left transition-colors hover:border-ink cursor-pointer"
     >
       <div className="overflow-hidden bg-ink">
@@ -31,6 +30,6 @@ export function TopicCard({ topic, onSelectTopic }: TopicCardProps) {
         </h3>
         <p className="mt-1 text-[11px] text-ink-muted">{topic.subtitle}</p>
       </div>
-    </button>
+    </Link>
   );
 }
