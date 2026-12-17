@@ -73,8 +73,8 @@ export default function MyFeedPage() {
   const reasons = new Map(ranking.map((r) => [r.id, r.reason]));
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-divider bg-paper/95">
+    <div className="min-h-screen bg-transparent text-ink">
+      <header className="border-b border-divider bg-transparent">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             href="/"

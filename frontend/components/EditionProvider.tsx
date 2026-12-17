@@ -18,7 +18,7 @@ export function EditionProvider({
     <Provider.Provider value={data}>
       {!demo && (
         <div
-          className="text-xs py-2 px-4 text-center bg-paper-secondary"
+          className="border-b border-divider/50 bg-paper-secondary/45 px-4 py-1.5 text-center text-xs"
           role="status"
         >
           {data.problem ||

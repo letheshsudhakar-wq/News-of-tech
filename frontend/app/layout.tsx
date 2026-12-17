@@ -44,13 +44,13 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-paper text-ink antialiased selection:bg-accent/15 selection:text-ink"
+        className="min-h-screen text-ink antialiased selection:bg-accent/15 selection:text-ink"
       >
         <Suspense>
           <Install />
         </Suspense>
         {demo && (
-          <div className="text-center text-xs bg-paper-secondary p-1">
+          <div className="text-center text-xs bg-paper-secondary/50 p-1">
             Sample edition · Demonstration content
           </div>
         )}

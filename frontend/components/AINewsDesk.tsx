@@ -104,7 +104,7 @@ export function AINewsDesk({ suggestions, stories }: AINewsDeskProps) {
     <section
       id="ai-news-desk"
       aria-label="AI News Desk"
-      className="my-7 rounded-sm border border-divider bg-paper-secondary/55 p-5 sm:p-6"
+      className="my-7 rounded-sm border border-divider bg-paper-secondary/30 p-5 sm:p-6"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
         <div className="flex items-start gap-3.5 lg:col-span-4">
